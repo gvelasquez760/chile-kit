@@ -18,12 +18,12 @@ pnpm install
 
 The repository is a pnpm workspace:
 
-| Path            | Contents                                      |
-| --------------- | --------------------------------------------- |
-| `/`             | `@gvelasquez760/chile-kit` (source in `src/`) |
-| `mcp/`          | `@gvelasquez760/chile-kit-mcp`                |
-| `examples/next` | Next.js example app, built in CI              |
-| `site/`         | Documentation site (Vite, GitHub Pages)       |
+| Path            | Contents                                |
+| --------------- | --------------------------------------- |
+| `/`             | `chile-kit` (source in `src/`)          |
+| `mcp/`          | `chile-kit-mcp`                         |
+| `examples/next` | Next.js example app, built in CI        |
+| `site/`         | Documentation site (Vite, GitHub Pages) |
 
 ## Checks
 
@@ -31,6 +31,8 @@ The repository is a pnpm workspace:
 pnpm check          # Biome, typecheck, knip, dependency-cruiser, tests with 100% coverage
 pnpm build          # dist/ (tsup) and .d.ts (tsc)
 pnpm check:package  # publint and Are the Types Wrong on the packed package
+pnpm size           # gzip budget and isolation of every subpath (after build)
+pnpm check:data     # compare banks and regions with the CMF and BCN (network; after build)
 pnpm --dir mcp test
 pnpm --dir site dev # http://localhost:5173/chile-kit/
 ```
@@ -39,7 +41,7 @@ CI runs all of them on Node 22 and 24. A pull request needs a green CI to be mer
 
 ## Guidelines
 
-- **Zero runtime dependencies** in `@gvelasquez760/chile-kit`, and only web-standard APIs (no Node built-ins).
+- **Zero runtime dependencies** in `chile-kit`, and only web-standard APIs (no Node built-ins).
 - **Test every behavior.** Coverage is held at 100% for statements, branches, functions and lines.
 - **Cite a source for data changes.** Region, province and commune codes come from Decreto 1115 (2018); bank codes come from the CMF. Link the source in the pull request.
 - **Same output everywhere.** Formatting must not depend on the runtime's time zone or ICU data.
@@ -65,7 +67,7 @@ When a release is due, the workflow:
    its own checkout (both packages always share one version) and tags `vx.y.z`;
 2. does not push commits: `main` is protected, so the manifests in the repository keep the version of the
    last manual bump, and the published version comes from the tag;
-3. publishes both packages to npm (trusted publishing with provenance, no token) and to GitHub Packages, the
+3. publishes both packages to npm as `chile-kit` and `chile-kit-mcp` (trusted publishing with provenance, no token) and to GitHub Packages as the scoped mirrors `@gvelasquez760/chile-kit` and `@gvelasquez760/chile-kit-mcp`, the
    MCP server to the [MCP Registry](https://registry.modelcontextprotocol.io) from `mcp/server.json`, and the
    core to JSR when the `JSR_PUBLISH` repository variable is `"true"`;
 4. creates the GitHub release with the generated notes, which are the changelog.

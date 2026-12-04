@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>For AI coding agents</h1>
+<p>Coding agents (Claude Code, Cursor, Copilot, Codex) write Chilean helpers from memory, and those are often subtly wrong: a RUT check that rejects a lowercase <code>k</code>, IVA rounded per line, a communes list without Ñuble, dates in UTC. Point them at chile-kit instead. Three ways, from lightest to strongest:</p>
+<h2>1. Tell the agent where the docs are</h2>
+<p>Agents that read the web can use <a href="/llms.txt">llms.txt</a> (short) or <a href="/llms-full.txt">llms-full.txt</a> (the whole reference in one file).</p>
+<h2>2. Add a rule or skill to the repository</h2>
+<p><strong>Claude Code:</strong> copy the skill into your project, and Claude Code loads it when a task touches Chilean data.</p>
+<pre><code>mkdir -p .claude/skills/chile-kit
+curl -o .claude/skills/chile-kit/SKILL.md https://raw.githubusercontent.com/gvelasquez760/chile-kit/main/skills/chile-kit/SKILL.md</code></pre>
+<p><strong>Cursor:</strong> save this as <code>.cursor/rules/chile-kit.mdc</code>.</p>
+<pre><code>---
+description: Chilean data and formatting (RUT, CLP, IVA, regions, banks, UF, dates)
+globs: ["**/*.ts", "**/*.tsx"]
+alwaysApply: false
+---
+Use the chile-kit package for anything Chilean; do not hand-write these helpers.
+
+- RUT: import { isValidRut, normalizeRut, formatRut, formatRutInput, rutCheckDigit } from "chile-kit/rut".
+  Store normalizeRut(...), show formatRut(...). For people: isValidRut(rut, { minBody: 1_000_000 }).
+- Pesos: formatCLP from "chile-kit/clp" (same output on server and client).
+- IVA: ivaFromNet, splitGross, invoiceTotals from "chile-kit/iva" (integer pesos, SII rounding).
+- Regions and communes: "chile-kit/regions"; store CUT codes ("13120"), not names.
+- Forms: schemas from "chile-kit/zod" (rutSchema, phoneSchema, regionCodeSchema, communeCodeSchema).
+- UF/UTM/dólar: getIndicator from "chile-kit/indicators"; catch IndicatorError; in production pass
+  { fallback: cmfSource({ apiKey: process.env.CMF_API_KEY }) }.
+- Dates shown to users: "chile-kit/date" (America/Santiago), never toLocaleString.
+Docs: https://gvelasquez760.github.io/chile-kit/llms-full.txt</code></pre>
+<p><strong>Any agent with an AGENTS.md:</strong> paste the same bullet list into it.</p>
+<h2>3. Give the agent tools</h2>
+<p>The <a href="/mcp/">MCP server</a> exposes 13 tools (validate a RUT, compute a check digit, IVA, communes, banks, live UF…), each with an output schema:</p>
+<pre><code>claude mcp add chile-kit -- npx -y chile-kit-mcp</code></pre>
+<h2>Prompts that work</h2>
+<ul>
+<li>"Add a RUT field to the signup form. Use chile-kit: format it as the user types with formatRutInput, validate with personRutSchema from chile-kit/zod, and store the normalized value."</li>
+<li>"Build a checkout form for Chile with react-hook-form: RUT, mobile, region and commune selects, and the total with IVA. Use chile-kit/zod and chile-kit/iva."</li>
+<li>"Show today's UF on the pricing page in Next.js 16 with "use cache" and a 5 second timeout, falling back to the CMF API when CMF_API_KEY is set."</li>
+<li>"Replace our hand-written comunas list with chile-kit/regions and migrate stored commune names to CUT codes."</li>
+<li>"Our order dates show in UTC. Switch them to chile-kit/date so server and client render the same Santiago time."</li>
+</ul>
+    </main>
+    <!--footer-->
+  </body>
+</html>

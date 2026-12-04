@@ -13,8 +13,8 @@
 <p>Pure ESM, subpath exports, no Node-only APIs and <code>sideEffects: false</code>: every module works in Server Components, Client Components, Route Handlers, <code>proxy.ts</code> (formerly middleware) and the Edge runtime, and unused data (like the 346 communes) stays out of client bundles. No React or Next dependency.</p>
 <h2>Server Component with a cached UF</h2>
 <pre><code>// app/page.tsx: works with cacheComponents: true, the create-next-app default
-import { formatCLP } from "@gvelasquez760/chile-kit/clp";
-import { getIndicator } from "@gvelasquez760/chile-kit/indicators";
+import { formatCLP } from "chile-kit/clp";
+import { getIndicator } from "chile-kit/indicators";
 import { cacheLife } from "next/cache";
 
 async function Uf() {
@@ -34,7 +34,7 @@ export default function Page() {
 <p>A cached component is rendered at build time, so <code>next build</code> calls mindicador.cl: keep the <code>timeoutMs</code> and the <code>try</code>/<code>catch</code> so a slow API cannot fail or stall the build. Without <code>cacheComponents</code>, pass <code>fetchOptions: { next: { revalidate: 3600 } }</code> instead. <code>"use cache"</code> is not available in the Edge runtime; there the library's in-memory cache (one hour) applies.</p>
 <h2>Client-side RUT validation</h2>
 <pre><code>"use client";
-import { formatRut, isValidRut } from "@gvelasquez760/chile-kit/rut";
+import { formatRut, isValidRut } from "chile-kit/rut";
 import { useState } from "react";
 
 export function RutInput() {
@@ -50,7 +50,7 @@ export function RutInput() {
 }</code></pre>
 <h2>Region and commune selects</h2>
 <pre><code>"use client";
-import { getCommunesByRegion, REGIONS } from "@gvelasquez760/chile-kit/regions";
+import { getCommunesByRegion, REGIONS } from "chile-kit/regions";
 import { useState } from "react";
 
 export function CommuneSelect() {
@@ -67,7 +67,7 @@ export function CommuneSelect() {
   );
 }</code></pre>
 <h2>Dates without hydration mismatch</h2>
-<pre><code>import { formatChileDateTime } from "@gvelasquez760/chile-kit/date";
+<pre><code>import { formatChileDateTime } from "chile-kit/date";
 
 // Same string on the UTC server and in the browser in Chile.
 &lt;time dateTime={order.createdAt}&gt;{formatChileDateTime(order.createdAt, "long")}&lt;/time&gt;</code></pre>

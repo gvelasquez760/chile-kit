@@ -12,7 +12,7 @@
 <h1>CLP: Chilean pesos</h1>
 <p>Format amounts as Chilean pesos with es-CL separators. Deliberately not built on <code>Intl.NumberFormat</code>: its output depends on the runtime's ICU data (Safari spaces the "$" differently), which causes React hydration mismatches. These functions emit the same bytes as Node's es-CL everywhere.</p>
 <div data-widget="clp"></div>
-<pre><code>import { fmtClp, fmtNumber, formatCLP, formatNumber } from "@gvelasquez760/chile-kit/clp";
+<pre><code>import { fmtClp, fmtNumber, formatCLP, formatNumber } from "chile-kit/clp";
 
 formatCLP(1234567);    // "$1.234.567"
 formatCLP(1999.6);     // "$2.000"  (CLP has no cents)

@@ -5,7 +5,7 @@ import {
   PROVINCES,
   REGIONS,
   searchCommunes,
-} from "@gvelasquez760/chile-kit/regions";
+} from "chile-kit/regions";
 
 /** The dataset in the shapes the community gist uses, plus chile-kit's own. */
 function formats(): Record<string, unknown> {

@@ -6,8 +6,8 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client", "node"],
     "paths": {
-      "@gvelasquez760/chile-kit": ["../src/index.ts"],
-      "@gvelasquez760/chile-kit/*": ["../src/*.ts"]
+      "chile-kit": ["../src/index.ts"],
+      "chile-kit/*": ["../src/*.ts"]
     }
   },
   "include": ["src", "vite.config.ts", "pages.ts"]

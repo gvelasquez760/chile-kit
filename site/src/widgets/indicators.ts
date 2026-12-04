@@ -1,9 +1,5 @@
-import { formatChileDate, toChileISODate } from "@gvelasquez760/chile-kit/date";
-import {
-  getIndicators,
-  INDICATOR_CODES,
-  type IndicatorValue,
-} from "@gvelasquez760/chile-kit/indicators";
+import { formatChileDate, toChileISODate } from "chile-kit/date";
+import { getIndicators, INDICATOR_CODES, type IndicatorValue } from "chile-kit/indicators";
 
 /** Snapshot of mindicador.cl/api taken when the site is built (see .github/workflows/pages.yml). */
 interface Snapshot {

@@ -10,15 +10,15 @@
     <!--header-->
     <main>
 <h1>MCP server for AI agents</h1>
-<p><code>@gvelasquez760/chile-kit-mcp</code> is a stdio <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server that gives agents Chilean tools backed by chile-kit.</p>
+<p><code>chile-kit-mcp</code> is a stdio <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server that gives agents Chilean tools backed by chile-kit.</p>
 <h2>Claude Code</h2>
-<pre><code>claude mcp add chile-kit -- npx -y @gvelasquez760/chile-kit-mcp</code></pre>
+<pre><code>claude mcp add chile-kit -- npx -y chile-kit-mcp</code></pre>
 <h2>Claude Desktop, Cursor and other clients</h2>
 <pre><code>{
   "mcpServers": {
     "chile-kit": {
       "command": "npx",
-      "args": ["-y", "@gvelasquez760/chile-kit-mcp"]
+      "args": ["-y", "chile-kit-mcp"]
     }
   }
 }</code></pre>
@@ -30,7 +30,7 @@
     "chile-kit": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@gvelasquez760/chile-kit-mcp"]
+      "args": ["-y", "chile-kit-mcp"]
     }
   }
 }</code></pre>
@@ -40,6 +40,7 @@
 <tbody>
 <tr><td><code>validate_rut</code></td><td>Check a RUT's verifier digit; returns normalized and formatted forms.</td></tr>
 <tr><td><code>format_rut</code></td><td>Format a RUT for display and storage.</td></tr>
+<tr><td><code>rut_check_digit</code></td><td>The verifier digit (0-9 or K) for a RUT body, and the full formatted RUT.</td></tr>
 <tr><td><code>format_clp</code></td><td>Format an amount as Chilean pesos.</td></tr>
 <tr><td><code>normalize_phone</code></td><td>Chilean mobile to E.164 and display form.</td></tr>
 <tr><td><code>whatsapp_link</code></td><td>wa.me link with an optional message.</td></tr>
@@ -48,7 +49,7 @@
 <tr><td><code>list_banks</code></td><td>Banks with CMF codes and account types.</td></tr>
 <tr><td><code>iva_from_net</code></td><td>IVA and gross from a net amount.</td></tr>
 <tr><td><code>iva_from_gross</code></td><td>Net and IVA inside a gross amount.</td></tr>
-<tr><td><code>get_indicators</code></td><td>Live UF, UTM, dólar and euro.</td></tr>
+<tr><td><code>get_indicators</code></td><td>Live UF, UTM, dólar and euro; set <code>CMF_API_KEY</code> to fall back to the official CMF API.</td></tr>
 <tr><td><code>format_date_chile</code></td><td>Any instant formatted in America/Santiago.</td></tr>
 </tbody>
 </table>

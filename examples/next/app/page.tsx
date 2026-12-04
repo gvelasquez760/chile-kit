@@ -1,8 +1,9 @@
 // Server Component: the UF is fetched on the server and cached with "use cache" (cacheComponents).
-import { formatCLP } from "@gvelasquez760/chile-kit/clp";
-import { formatChileDate } from "@gvelasquez760/chile-kit/date";
-import { getIndicator } from "@gvelasquez760/chile-kit/indicators";
+import { formatCLP } from "chile-kit/clp";
+import { formatChileDate } from "chile-kit/date";
+import { getIndicator } from "chile-kit/indicators";
 import { cacheLife } from "next/cache";
+import { CheckoutForm } from "./checkout-form";
 import { CommuneSelect } from "./commune-select";
 import { RutForm } from "./rut-form";
 
@@ -30,6 +31,10 @@ export default function Page() {
       <section>
         <h2>UF</h2>
         <Uf />
+      </section>
+      <section>
+        <h2>Checkout</h2>
+        <CheckoutForm />
       </section>
       <section>
         <h2>RUT</h2>

@@ -12,19 +12,62 @@
 <h1>RUT</h1>
 <p>Validate a Chilean RUT with the modulo-11 verifier digit (dígito verificador), store it in a canonical form and show it formatted. Syntactic check only: no SII lookup.</p>
 <div data-widget="rut"></div>
-<pre><code>import { formatRut, isValidRut, normalizeRut } from "@gvelasquez760/chile-kit/rut";
+<pre><code>import { formatRut, formatRutInput, isValidRut, normalizeRut, rutCheckDigit } from "chile-kit/rut";
 
 isValidRut("12.345.678-5");   // true
 isValidRut("12345678-K");     // false: wrong verifier
 isValidRut("00-0");           // false: passes modulo 11, but no real RUT is all zeros
 normalizeRut(" 12.345.678-k "); // "12345678K"  store this
-formatRut("123456785");       // "12.345.678-5"  show this</code></pre>
+formatRut("123456785");       // "12.345.678-5"  show this
+rutCheckDigit("12.345.678");  // "5"  the verifier for a body
+isValidRut("1-9", { minBody: 1_000_000 }); // false: too short for a person</code></pre>
+<h2>Format as the user types</h2>
+<p><code>formatRutInput</code> is for a controlled input's <code>onChange</code>: it keeps digits and a final K, adds dots and the dash as the value grows (no dash before the second character) and caps the value at 9 digits plus the verifier. The last character is always treated as the verifier, so validate on blur or submit.</p>
+<div data-widget="rut-input"></div>
+<pre><code>"use client";
+import { formatRutInput, isValidRut } from "chile-kit/rut";
+import { useState } from "react";
+
+/** Index in `formatted` right after its `count`-th digit or K. */
+function caretAfter(formatted: string, count: number): number {
+  let seen = 0;
+  for (let i = 0; i &lt; formatted.length; i += 1) {
+    if (seen === count) return i;
+    if (/[0-9K]/.test(formatted[i] ?? "")) seen += 1;
+  }
+  return formatted.length;
+}
+
+export function RutInput() {
+  const [rut, setRut] = useState("");
+  return (
+    &lt;input
+      value={rut}
+      autoComplete="off"
+      aria-invalid={rut.length &gt; 2 &amp;&amp; !isValidRut(rut)}
+      onChange={(event) =&gt; {
+        const input = event.target;
+        const next = formatRutInput(input.value);
+        const typed = input.value.slice(0, input.selectionStart ?? undefined).replace(/[^0-9kK]/g, "");
+        input.value = next; // write the DOM first so React keeps the caret
+        const caret = caretAfter(next, typed.length);
+        input.setSelectionRange(caret, caret);
+        setRut(next);
+      }}
+    /&gt;
+  );
+}</code></pre>
+<p><strong>Caret.</strong> Reformatting moves the text under the caret. Count the digits before the caret in the raw value and put the caret after the same number of digits in the formatted value, as above; deleting a dot or the dash then just steps over it. A full working form is in <a href="https://github.com/gvelasquez760/chile-kit/blob/main/examples/next/app/rut-form.tsx">examples/next</a>.</p>
+<h2>Minimum length</h2>
+<p>One random string in eleven passes modulo 11, so a short typo such as <code>"1-9"</code> or <code>"12.345-6"</code> can look valid. People's RUTs have bodies of about 1.000.000 and up, so for a person field use <code>isValidRut(rut, { minBody: 1_000_000 })</code>. The default stays <code>1</code>.</p>
 <h2>API</h2>
 <table>
 <thead><tr><th>Function</th><th>Returns</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td><code>isValidRut(rut)</code></td><td><code>boolean</code></td><td>Factors 2..7, 10 → K, 11 → 0. Body 1 to 9 digits, not all zeros.</td></tr>
-<tr><td><code>normalizeRut(rut)</code></td><td><code>string | null</code></td><td>Strips dots, dashes and spaces; uppercases K. <code>null</code> when the input is not RUT-shaped (1 to 9 digits plus a verifier), e.g. <code>"hola"</code>.</td></tr>
+<tr><td><code>isValidRut(rut, { minBody? })</code></td><td><code>boolean</code></td><td>Factors 2..7, 10 → K, 11 → 0. Body 1 to 9 digits, not all zeros, at least <code>minBody</code> (default 1).</td></tr>
+<tr><td><code>rutCheckDigit(body)</code></td><td><code>string | null</code></td><td>The verifier <code>"0"</code>-<code>"9"</code> or <code>"K"</code> for a body (dots and spaces allowed); <code>null</code> for an invalid body.</td></tr>
+<tr><td><code>formatRutInput(value)</code></td><td><code>string</code></td><td>Progressive formatting for an input while typing; nullish gives <code>""</code>.</td></tr>
+<tr><td><code>normalizeRut(rut)</code></td><td><code>string | null</code></td><td>Strips dots, dashes and spaces; uppercases K. <code>null</code> when the input is not RUT-shaped (1 to 9 digits, not all zeros, plus a verifier), e.g. <code>"hola"</code> or <code>"00-0"</code>.</td></tr>
 <tr><td><code>formatRut(rut)</code></td><td><code>string</code></td><td><code>XX.XXX.XXX-X</code>. Unparseable input returned as-is; nullish gives <code>""</code>.</td></tr>
 </tbody>
 </table>

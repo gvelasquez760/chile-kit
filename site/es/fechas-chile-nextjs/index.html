@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Fechas en hora de Chile en Next.js</h1>
+<p>Tu servidor corre en UTC y tus usuarios están en Santiago. Con <code>toLocaleString()</code> el servidor y el navegador muestran horas distintas y React reclama un <em>hydration mismatch</em>. Las funciones de <code>chile-kit/date</code> siempre usan <code>America/Santiago</code> (con horario de verano) y arman el texto con tablas fijas, así que el HTML del servidor y el del navegador son idénticos.</p>
+<div data-widget="date"></div>
+<p>Instalación: <code>npm install chile-kit</code> (o <code>pnpm add</code>, <code>yarn add</code>, <code>bun add</code>). Sin dependencias, con tipos, ESM; funciona en Node 22.12+, navegadores, Deno, Bun y Next.js.</p>
+<pre><code>import { chileToday, formatChileDate, formatChileDateTime, toChileISODate } from "chile-kit/date";
+
+const at = "2026-12-05T02:30:00Z";  // 23:30 del 4 de diciembre en Santiago
+formatChileDate(at);                // "04-12-2026"
+formatChileDate(at, "long");        // "4 de diciembre de 2026"
+formatChileDateTime(at, "long");    // "4 de diciembre de 2026, 23:30"
+toChileISODate(at);                 // "2026-12-04": el día en Chile, no en UTC
+chileToday();                       // hoy en Chile, corra donde corra el código
+formatChileDate("2026-12-04");      // "04-12-2026": una fecha sola no se corre al día anterior</code></pre>
+<pre><code>"use client";
+// El mismo texto en el servidor UTC y en el navegador en Chile: sin hydration mismatch.
+import { formatChileDateTime } from "chile-kit/date";
+
+export function FechaPedido({ at }: { at: string }) {
+  return &lt;time dateTime={at}&gt;{formatChileDateTime(at, "long")}&lt;/time&gt;;
+}</code></pre>
+<p><a href="/date/">Referencia completa (inglés)</a> · <a href="/nextjs/">chile-kit en Next.js</a>.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

@@ -17,7 +17,7 @@ describe("rut: input that is not a RUT", () => {
   });
 
   it("keeps RUT-shaped input, valid or not (isValidRut checks the verifier)", () => {
-    expect(normalizeRut("00-0")).toBe("000");
+    expect(normalizeRut("00-0")).toBeNull(); // a body of zeros is not a RUT
     expect(isValidRut("00-0")).toBe(false);
     expect(normalizeRut("12.345.678-4")).toBe("123456784");
     expect(isValidRut("12.345.678-4")).toBe(false);

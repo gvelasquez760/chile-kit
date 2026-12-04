@@ -8,10 +8,13 @@
     "start": "next start"
   },
   "dependencies": {
-    "@gvelasquez760/chile-kit": "workspace:*",
+    "@hookform/resolvers": "^7.0.10",
+    "chile-kit": "workspace:*",
     "next": "^16.5.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.92.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.4.0",

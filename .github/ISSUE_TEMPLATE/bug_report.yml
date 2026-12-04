@@ -7,8 +7,8 @@ body:
     attributes:
       label: Package
       options:
-        - "@gvelasquez760/chile-kit"
-        - "@gvelasquez760/chile-kit-mcp"
+        - "chile-kit"
+        - "chile-kit-mcp"
         - Documentation site
     validations:
       required: true

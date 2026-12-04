@@ -1,0 +1,51 @@
+# Monthly check of the bundled reference data against its official sources: the CMF list of
+# banks and Decreto 1115 (regions and communes) at BCN. When something changed it opens an
+# issue with the diff (or comments on the open one); fixes ship as `fix(data):` patch releases.
+name: Data check
+
+on:
+  schedule:
+    - cron: "17 12 3 * *" # 12:17 UTC on the 3rd of every month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Compare with the official sources
+        id: compare
+        # Exit code 2 means "data changed"; 1 means a source could not be read (the run fails).
+        run: |
+          set +e
+          node scripts/check-data.mjs > report.md
+          code=$?
+          cat report.md
+          if [ "$code" = 2 ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          exit "$code"
+      - name: Open or update the issue
+        if: steps.compare.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Official data changed: review banks or regions"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file report.md
+          else
+            gh issue create --title "$title" --body-file report.md
+          fi

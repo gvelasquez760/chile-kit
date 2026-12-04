@@ -12,7 +12,7 @@
 <h1>Dates in America/Santiago</h1>
 <p>Servers run in UTC; your users are in Chile. These helpers always format in <code>America/Santiago</code> (daylight saving included), and build every string from fixed es-CL tables, so the server-rendered HTML and the browser produce the same bytes: no hydration mismatch. <code>Intl</code> is only used to convert the instant to Santiago's calendar fields.</p>
 <div data-widget="date"></div>
-<pre><code>import { chileToday, formatChileDate, formatChileDateTime, formatChileTime, toChileISODate } from "@gvelasquez760/chile-kit/date";
+<pre><code>import { chileToday, formatChileDate, formatChileDateTime, formatChileTime, toChileISODate } from "chile-kit/date";
 
 const at = "2026-12-05T02:30:00Z";  // 23:30 on Dec 4 in Santiago
 formatChileDate(at);                 // "04-12-2026"

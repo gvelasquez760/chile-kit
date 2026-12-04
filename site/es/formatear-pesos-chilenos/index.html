@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Formatear pesos chilenos en React</h1>
+<p><code>toLocaleString("es-CL")</code> depende de los datos ICU del runtime: Node en un servidor y Chrome en el navegador pueden devolver textos distintos, y React reclama un <em>hydration mismatch</em>. <code>formatCLP</code> arma el texto con tablas fijas, así que el servidor y el navegador producen los mismos bytes.</p>
+<div data-widget="clp"></div>
+<p>Instalación: <code>npm install chile-kit</code> (o <code>pnpm add</code>, <code>yarn add</code>, <code>bun add</code>). Sin dependencias, con tipos, ESM; funciona en Node 22.12+, navegadores, Deno, Bun y Next.js.</p>
+<pre><code>import { fmtClp, formatCLP, formatNumber } from "chile-kit/clp";
+
+formatCLP(1234567);   // "$1.234.567"
+formatCLP(1234567.6); // "$1.234.568": los pesos no tienen decimales
+formatCLP(-5000);     // "$-5.000"
+formatNumber(1234.5); // "1.234,5"
+fmtClp(null);         // "—": seguro para mostrar datos que pueden faltar</code></pre>
+<pre><code>// Componente de React (Server o Client Component)
+import { formatCLP } from "chile-kit/clp";
+
+export function Precio({ monto }: { monto: number }) {
+  return &lt;span&gt;{formatCLP(monto)}&lt;/span&gt;;
+}</code></pre>
+<h2>Detalles</h2>
+<ul>
+<li><strong>Redondeo.</strong> <code>formatCLP</code> redondea a pesos enteros. Para cálculos de impuestos usa <a href="/es/calcular-iva/">las funciones de IVA</a>, que redondean como el SII.</li>
+<li><strong>Montos enormes.</strong> Desde 1e21 sigue imprimiendo dígitos, sin notación exponencial.</li>
+<li><strong>Nunca <code>"$-0"</code>.</strong> Un negativo que redondea a cero se muestra como <code>"$0"</code>.</li>
+</ul>
+<p><a href="/clp/">Referencia completa (inglés)</a>.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

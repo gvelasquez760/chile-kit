@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Formatear el RUT mientras se escribe</h1>
+<p><code>formatRutInput</code> está hecho para el <code>onChange</code> de un input controlado: deja solo dígitos y una K final, agrega los puntos y el guion a medida que crece el valor (no pone guion antes del segundo carácter) y corta en 9 dígitos más el verificador. Pruébalo:</p>
+<div data-widget="rut-input"></div>
+<p>Instalación: <code>npm install chile-kit</code> (o <code>pnpm add</code>, <code>yarn add</code>, <code>bun add</code>). Sin dependencias, con tipos, ESM; funciona en Node 22.12+, navegadores, Deno, Bun y Next.js.</p>
+<pre><code>"use client";
+import { formatRutInput, isValidRut } from "chile-kit/rut";
+import { useState } from "react";
+
+/** Posición en `formatted` justo después de su dígito número `count`. */
+function caretAfter(formatted: string, count: number): number {
+  let seen = 0;
+  for (let i = 0; i &lt; formatted.length; i += 1) {
+    if (seen === count) return i;
+    if (/[0-9K]/.test(formatted[i] ?? "")) seen += 1;
+  }
+  return formatted.length;
+}
+
+export function RutInput() {
+  const [rut, setRut] = useState("");
+  return (
+    &lt;input
+      value={rut}
+      autoComplete="off"
+      placeholder="12.345.678-5"
+      aria-invalid={rut.length &gt; 2 &amp;&amp; !isValidRut(rut)}
+      onChange={(event) =&gt; {
+        const input = event.target;
+        const next = formatRutInput(input.value);
+        const typed = input.value.slice(0, input.selectionStart ?? undefined).replace(/[^0-9kK]/g, "");
+        input.value = next; // escribir el DOM primero: React conserva el cursor
+        const caret = caretAfter(next, typed.length);
+        input.setSelectionRange(caret, caret);
+        setRut(next);
+      }}
+    /&gt;
+  );
+}</code></pre>
+<h2>Por qué así</h2>
+<ul>
+<li><strong>El cursor.</strong> Al reformatear cambia el texto bajo el cursor. Se cuentan los dígitos antes del cursor en el valor crudo y se pone el cursor después de la misma cantidad de dígitos en el valor formateado; borrar un punto o el guion simplemente lo salta.</li>
+<li><strong>Validar al salir, no en cada tecla.</strong> Mientras se escribe, el último carácter siempre se trata como verificador, así que el valor es un candidato: valida en <code>onBlur</code> o al enviar.</li>
+<li><strong>Guardar normalizado.</strong> Envía al servidor <code>normalizeRut(rut)</code> (<code>"123456785"</code>), no el texto con puntos.</li>
+</ul>
+<p>Un formulario completo con react-hook-form y zod: <a href="https://github.com/gvelasquez760/chile-kit/blob/main/examples/next/app/checkout-form.tsx">examples/next</a>.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

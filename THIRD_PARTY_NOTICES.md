@@ -1,6 +1,6 @@
 # Third-party notices
 
-`@gvelasquez760/chile-kit` includes material from the project below.
+`chile-kit` includes material from the project below.
 
 ## chile-regiones-comunas
 

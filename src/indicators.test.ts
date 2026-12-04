@@ -285,7 +285,7 @@ describe("caching", () => {
     };
     const fetch = mockFetch();
     await getIndicator("uf", { fetch, cache });
-    expect(store.get("uf:latest")?.value).toBe(39643.59);
+    expect(store.get("uf:latest:https://mindicador.cl/api/uf")?.value).toBe(39643.59);
     await getIndicator("uf", { fetch, cache });
     expect(fetch).toHaveBeenCalledOnce();
   });

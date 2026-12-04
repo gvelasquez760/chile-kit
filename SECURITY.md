@@ -2,10 +2,10 @@
 
 ## Supported versions
 
-| Package                            | Supported |
-| ---------------------------------- | --------- |
-| `@gvelasquez760/chile-kit` 1.x     | Yes       |
-| `@gvelasquez760/chile-kit-mcp` 1.x | Yes       |
+| Package             | Supported |
+| ------------------- | --------- |
+| `chile-kit` 1.x     | Yes       |
+| `chile-kit-mcp` 1.x | Yes       |
 
 ## Reporting a vulnerability
 
@@ -20,5 +20,7 @@ published with credit to the reporter, unless you prefer to stay anonymous.
 ## Scope
 
 chile-kit has no runtime dependencies and makes one kind of network request: `/indicators` (and the MCP
-`get_indicators` tool) call `https://mindicador.cl/api`. Validation functions such as `isValidRut` check
+`get_indicators` tool) call `https://mindicador.cl/api` and, only when you configure `cmfSource` (or set
+`CMF_API_KEY` for the MCP server), `https://api.cmfchile.cl`. The CMF key is sent in the query string, as
+that API requires, and is masked in error messages; chile-kit never stores or logs it. Validation functions such as `isValidRut` check
 syntax only and must not be relied on as proof of identity.

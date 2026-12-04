@@ -1,7 +1,7 @@
 {
-  "name": "@gvelasquez760/chile-kit",
+  "name": "chile-kit",
   "version": "1.0.0",
-  "description": "Chilean stuff for AI agents (and humans): RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero deps, typed, MCP-ready.",
+  "description": "The toolkit for building software in Chile: RUT, pesos, IVA, regions and communes, banks, UF/UTM and Santiago dates. Typed, zero dependencies, MCP-ready.",
   "type": "module",
   "license": "MIT",
   "author": "Gary Velásquez (https://github.com/gvelasquez760)",
@@ -103,6 +103,10 @@
       "types": "./dist/wa.d.ts",
       "default": "./dist/wa.js"
     },
+    "./zod": {
+      "types": "./dist/zod.d.ts",
+      "default": "./dist/zod.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -124,9 +128,18 @@
     "knip": "knip",
     "depcruise": "depcruise src",
     "check": "pnpm lint && pnpm typecheck && pnpm knip && pnpm depcruise && pnpm coverage",
-    "verify": "pnpm check && pnpm build && pnpm check:package && pnpm --dir mcp typecheck && pnpm --dir mcp test && pnpm --dir mcp build && node scripts/release.mjs pack",
+    "verify": "pnpm check && pnpm build && pnpm check:package && pnpm size && pnpm --dir mcp typecheck && pnpm --dir mcp test && pnpm --dir mcp build && node scripts/release.mjs pack",
     "check:package": "publint && attw --pack . --profile esm-only",
-    "size": "node scripts/size.mjs"
+    "size": "node scripts/size.mjs",
+    "check:data": "node scripts/check-data.mjs"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "zod": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.2",
@@ -136,12 +149,14 @@
     "@vitest/coverage-v8": "^4.1.11",
     "conventional-changelog-conventionalcommits": "^9.3.1",
     "dependency-cruiser": "^18.2.0",
+    "esbuild": "^0.27.7",
     "knip": "^6.33.0",
     "publint": "^0.3.15",
     "semantic-release": "^25.0.9",
     "tsup": "^8.5.1",
     "typescript": "^7.0.2",
     "vite": "^8.2.2",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "zod": "^4.6.7"
   }
 }

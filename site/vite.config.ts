@@ -41,6 +41,8 @@ function head(page: Page): string {
     `<title>${escapeHtml(page.title)}</title>`,
     `<meta name="description" content="${escapeHtml(page.description)}">`,
     `<link rel="canonical" href="${url}">`,
+    ...alternates(page),
+    `<meta property="og:locale" content="${page.lang === "es" ? "es_CL" : "en_US"}">`,
     `<link rel="icon" href="${BASE}logo.svg" type="image/svg+xml">`,
     `<link rel="preconnect" href="https://fonts.googleapis.com">`,
     `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
@@ -62,17 +64,43 @@ function head(page: Page): string {
   ].join("\n    ");
 }
 
+const urlFor = (slug: string) => `${SITE_URL}${slug ? `${slug}/` : ""}`;
+
+/** hreflang links between a page and its translation (only for real equivalents). */
+function alternates(page: Page): string[] {
+  if (page.alternate === undefined) return [];
+  const lang = page.lang ?? "en";
+  const other = lang === "es" ? "en" : "es";
+  const en = lang === "en" ? page.slug : page.alternate;
+  return [
+    `<link rel="alternate" hreflang="${lang}" href="${urlFor(page.slug)}">`,
+    `<link rel="alternate" hreflang="${other}" href="${urlFor(page.alternate)}">`,
+    `<link rel="alternate" hreflang="x-default" href="${urlFor(en)}">`,
+  ];
+}
+
+/** The EN/ES switch: the translated page when there is one, else the other language's home. */
+function languageSwitch(page: Page): string {
+  const es = page.lang === "es";
+  const target = page.alternate ?? (es ? "" : "es");
+  const label = es ? "EN" : "ES";
+  const title = es ? "Read in English" : "Leer en español";
+  return `<a class="lang" href="${BASE}${target ? `${target}/` : ""}" hreflang="${es ? "en" : "es"}" lang="${es ? "en" : "es"}" title="${title}">${label}</a>`;
+}
+
 function header(page: Page): string {
-  const links = PAGES.slice(1)
+  const lang = page.lang ?? "en";
+  const links = PAGES.filter((p) => (p.lang ?? "en") === lang && p.slug !== "" && p.slug !== "es")
     .map((p) => {
       const current = p.slug === page.slug ? ' aria-current="page"' : "";
       return `<a href="${BASE}${p.slug}/"${current}>${p.nav}</a>`;
     })
     .join("");
   return `<header class="top">
-      <a class="brand" href="${BASE}"><img src="${BASE}logo.svg" width="28" height="28" alt="">chile-kit</a>
-      <nav aria-label="Modules">${links}</nav>
+      <a class="brand" href="${BASE}${lang === "es" ? "es/" : ""}"><img src="${BASE}logo.svg" width="28" height="28" alt="">chile-kit</a>
+      <nav aria-label="${lang === "es" ? "Guías" : "Modules"}">${links}</nav>
       <div class="top-actions">
+        ${languageSwitch(page)}
         <button class="theme" type="button" aria-label="Toggle dark mode"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
         <a class="icon-link" href="${REPO}" aria-label="chile-kit on GitHub"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
         <a class="kofi" href="${KOFI}">${CUP}<span>Support</span></a>
@@ -86,7 +114,7 @@ function footer(): string {
         <p><strong>chile-kit is free and MIT-licensed.</strong> If it saves you time, you can support its maintenance.</p>
         <a class="kofi" href="${KOFI}">${CUP}<span>Support on Ko-fi</span></a>
       </div>
-      <p>MIT © Gary Velásquez · <a href="${REPO}">Source</a> · <a href="https://www.npmjs.com/package/@gvelasquez760/chile-kit">npm</a> · <a href="${BASE}llms.txt">llms.txt</a> · <a href="${BASE}llms-full.txt">llms-full.txt</a></p>
+      <p>MIT © Gary Velásquez · <a href="${REPO}">Source</a> · <a href="https://www.npmjs.com/package/chile-kit">npm</a> · <a href="${BASE}llms.txt">llms.txt</a> · <a href="${BASE}llms-full.txt">llms-full.txt</a></p>
       <p>Regions data builds on <a href="https://github.com/juanbrujo/chile-regiones-comunas">juanbrujo/chile-regiones-comunas</a> (MIT) and its <a href="https://gist.github.com/juanbrujo/0fd2f4d126b3ce5a95a7dd1f28b3d8dd">community gist</a>; codes verified against Decreto 1115 (2018).</p>
     </footer>`;
 }
@@ -132,10 +160,10 @@ export default defineConfig({
     // Use the package straight from the repo source, so the docs always match the code.
     alias: [
       {
-        find: /^@gvelasquez760[/]chile-kit[/](.+)$/,
+        find: /^chile-kit[/](.+)$/,
         replacement: `${here("../src/")}$1.ts`,
       },
-      { find: /^@gvelasquez760[/]chile-kit$/, replacement: here("../src/index.ts") },
+      { find: /^chile-kit$/, replacement: here("../src/index.ts") },
     ],
   },
   build: {

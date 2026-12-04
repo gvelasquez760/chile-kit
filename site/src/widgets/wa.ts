@@ -1,4 +1,4 @@
-import { buildWaLink } from "@gvelasquez760/chile-kit/wa";
+import { buildWaLink } from "chile-kit/wa";
 import { inputWidget, show } from "./ui";
 
 export default function wa(root: HTMLElement): void {
