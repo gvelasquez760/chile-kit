@@ -1,6 +1,6 @@
 # Releases both packages from main with semantic-release (.releaserc.json): the next version comes
-# from the Conventional Commits since the last v* tag. It updates CHANGELOG.md and the manifests,
-# tags, publishes to npm (trusted publishing, OIDC, with provenance), GitHub Packages, the MCP Registry
+# from the Conventional Commits since the last v* tag. It writes that version into the manifests of
+# its checkout (no commit: main is protected), tags, publishes to npm (trusted publishing, OIDC, with provenance), GitHub Packages, the MCP Registry
 # (GitHub OIDC) and, when the JSR_PUBLISH variable is "true", JSR, and writes the GitHub release. Commits that only touch docs,
 # tests, CI or tooling do not release anything.
 #
@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write # tag, release commit, GitHub release
+  contents: write # tag and GitHub release
   issues: write # semantic-release comments on released issues
   pull-requests: write # and on released pull requests
   packages: write # GitHub Packages
