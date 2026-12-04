@@ -1,0 +1,60 @@
+# Publishes @gvelasquez760/chile-kit and @gvelasquez760/chile-kit-mcp to npm
+# (with provenance) and to GitHub Packages when a v* tag is pushed. Re-run it
+# by hand (workflow_dispatch) after adding the NPM_TOKEN secret: every step
+# skips a version that is already on its registry, so re-runs are safe.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+  packages: write # GitHub Packages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      GH_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
+      - run: pnpm run build && pnpm --dir mcp test && pnpm --dir mcp build
+      # Auth goes through npm's env-config channel: pnpm ignores ${VAR} expansion in .npmrc.
+      - name: Publish to npm
+        if: env.NPM_TOKEN != ''
+        run: |
+          for dir in . mcp; do
+            name=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+            if npm view "$name@$version" version --registry https://registry.npmjs.org >/dev/null 2>&1; then
+              echo "$name@$version already on npm, skipping"
+            else
+              env "npm_config_//registry.npmjs.org/:_authToken=$NPM_TOKEN" \
+                pnpm --dir "$dir" publish --registry https://registry.npmjs.org --provenance --access public --no-git-checks
+            fi
+          done
+      - name: Publish to GitHub Packages
+        run: |
+          for dir in . mcp; do
+            name=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+            if env "npm_config_//npm.pkg.github.com/:_authToken=$GH_PACKAGES_TOKEN" \
+              npm view "$name@$version" version --registry https://npm.pkg.github.com >/dev/null 2>&1; then
+              echo "$name@$version already on GitHub Packages, skipping"
+            else
+              env "npm_config_//npm.pkg.github.com/:_authToken=$GH_PACKAGES_TOKEN" \
+                pnpm --dir "$dir" publish --registry https://npm.pkg.github.com --no-git-checks
+            fi
+          done
