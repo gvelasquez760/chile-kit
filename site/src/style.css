@@ -65,6 +65,7 @@ html {
 
 body {
   margin: 0;
+  overflow-x: clip; /* the hero backdrop is wider than the viewport */
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font);
@@ -281,7 +282,8 @@ main > p:first-of-type {
 }
 
 .hero h1 {
-  font-size: clamp(2.6rem, 9vw, 4.25rem);
+  font-size: clamp(2.2rem, 11vw, 4.25rem);
+  overflow-wrap: anywhere;
   font-weight: 800;
   margin: 1rem 0 0.5rem;
   background: linear-gradient(120deg, var(--fg) 30%, var(--blue) 60%, var(--red) 90%);
@@ -330,7 +332,8 @@ main > p:first-of-type {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  height: 46px;
+  max-width: 100%;
+  min-height: 46px;
   padding: 0 1.2rem;
   border-radius: 12px;
   font-weight: 600;
@@ -539,6 +542,13 @@ select:focus {
 input {
   flex: 1 1 14rem;
   min-width: 0;
+}
+
+/* A select is as wide as its longest option ("Aysén del General Carlos Ibáñez del Campo"). */
+select {
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 
 .play button {

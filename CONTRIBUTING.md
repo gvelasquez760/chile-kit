@@ -31,6 +31,8 @@ The repository is a pnpm workspace:
 pnpm check          # Biome, typecheck, knip, dependency-cruiser, tests with 100% coverage
 pnpm build          # dist/ (tsup) and .d.ts (tsc)
 pnpm check:package  # publint and Are the Types Wrong on the packed package
+pnpm size           # gzip budget and isolation of every subpath (after build)
+pnpm check:data     # compare banks and regions with the CMF and BCN (network; after build)
 pnpm --dir mcp test
 pnpm --dir site dev # http://localhost:5173/chile-kit/
 ```

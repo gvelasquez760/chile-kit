@@ -6,6 +6,7 @@ type Widget = (root: HTMLElement) => void | Promise<void>;
 
 const widgets: Record<string, () => Promise<{ default: Widget }>> = {
   rut: () => import("./widgets/rut"),
+  "rut-input": () => import("./widgets/rut-input"),
   clp: () => import("./widgets/clp"),
   iva: () => import("./widgets/iva"),
   phone: () => import("./widgets/phone"),

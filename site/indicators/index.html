@@ -10,7 +10,7 @@
     <!--header-->
     <main>
 <h1>UF, UTM, dólar and euro</h1>
-<p>Live values from <a href="https://mindicador.cl">mindicador.cl</a> (Banco Central and SII data), through the global <code>fetch</code>, with a pluggable cache (default: one hour in memory) and typed errors.</p>
+<p>Live values from <a href="https://mindicador.cl">mindicador.cl</a> (Banco Central and SII data) or the official <a href="https://api.cmfchile.cl">CMF API</a>, through the global <code>fetch</code>, with a pluggable cache (default: one hour in memory), an optional fallback source and typed errors.</p>
 <div data-widget="indicators"></div>
 <pre><code>import { getIndicator, getIndicators, IndicatorError } from "@gvelasquez760/chile-kit/indicators";
 
@@ -23,6 +23,16 @@ try {
 } catch (error) {
   if (error instanceof IndicatorError) error.reason;       // "not-found" | "network" | "timeout" | "http" | "invalid-response"
 }</code></pre>
+<h2>Sources and fallback</h2>
+<p><strong>mindicador.cl</strong> is free and community-run, with no SLA: fine for dashboards and side projects. When a wrong or missing value costs money (invoices, quotes, payments), use the official <strong>CMF API</strong> as the primary source or as a fallback. Its key is free at <a href="https://api.cmfchile.cl">api.cmfchile.cl</a>; keep it in an environment variable. chile-kit never stores it and masks it in error messages.</p>
+<pre><code>import { cmfSource, getIndicator, mindicadorSource } from "@gvelasquez760/chile-kit/indicators";
+
+const cmf = cmfSource({ apiKey: process.env.CMF_API_KEY ?? "" });
+
+await getIndicator("uf", { fallback: cmf });                 // mindicador, then CMF if it fails
+await getIndicator("uf", { source: cmf });                   // CMF only
+await getIndicator("uf", { source: cmf, fallback: mindicadorSource() }); // CMF first</code></pre>
+<p>A source is <code>{ name, url(code, date), parse(body, code, date) }</code>, so you can write your own for a mirror or an internal cache. The next source is tried only when the previous one throws an <code>IndicatorError</code> (down, timeout, bad answer or no value).</p>
 <h2>Caching</h2>
 <pre><code>// Next.js: let the framework cache the request
 await getIndicator("uf", { fetchOptions: { next: { revalidate: 3600 } } });

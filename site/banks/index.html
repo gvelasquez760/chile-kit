@@ -18,7 +18,14 @@ getBank("012")?.shortName;        // "BancoEstado"
 getBank(1)?.name;                 // "Banco de Chile"
 findBank("Banco Edwards")?.code;  // "001" (brand of Banco de Chile)
 ACCOUNT_TYPES.map((t) =&gt; t.label); // ["Cuenta corriente", "Cuenta vista", "CuentaRUT", "Cuenta de ahorro"]</code></pre>
-<p>Cooperatives and prepaid-card issuers that also receive transfers are not banks and are not listed.</p>
+<p>Cooperatives and prepaid-card issuers that also receive transfers are not banks and are not listed. Banco Security (049) merged into Banco BICE in 2025, so its code and name resolve to BICE.</p>
+<h2>Data date and updates</h2>
+<p>Checked against the CMF list on 2026-12-04. A monthly workflow compares the list with the CMF and opens an issue when it changes; fixes ship as patch releases. Need a bank before that? The data is frozen, so pass your own list instead of editing it:</p>
+<pre><code>import { BANKS, findBank, getBank } from "@gvelasquez760/chile-kit/banks";
+
+const banks = [...BANKS, { code: "070", name: "Banco Nuevo", shortName: "Nuevo", brands: [] }];
+getBank("070", { banks });   // Banco Nuevo
+findBank("nuevo", { banks }); // Banco Nuevo</code></pre>
     </main>
     <!--footer-->
   </body>

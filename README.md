@@ -12,6 +12,7 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE)
 [![bundle size](https://img.shields.io/bundlejs/size/@gvelasquez760/chile-kit)](https://bundlejs.com/?q=@gvelasquez760/chile-kit)
 [![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/gvelasquez760/chile-kit/blob/main/package.json)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/gvelasquez760/chile-kit/badge)](https://scorecard.dev/viewer/?uri=github.com/gvelasquez760/chile-kit)
 
 [Docs and playground](https://gvelasquez760.github.io/chile-kit/) · [MCP server](https://github.com/gvelasquez760/chile-kit/tree/main/mcp) · [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt) · [Next.js example](https://github.com/gvelasquez760/chile-kit/tree/main/examples/next)
 
@@ -36,7 +37,7 @@ ESM only. Node 22.12 or newer, modern browsers, Next.js (Server and Client Compo
 
 ## For AI agents (MCP)
 
-[`@gvelasquez760/chile-kit-mcp`](https://github.com/gvelasquez760/chile-kit/tree/main/mcp) is a stdio MCP server with 12 tools: `validate_rut`, `format_rut`, `format_clp`, `normalize_phone`, `whatsapp_link`, `search_communes`, `get_region`, `list_banks`, `iva_from_net`, `iva_from_gross`, `get_indicators` (live) and `format_date_chile`.
+[`@gvelasquez760/chile-kit-mcp`](https://github.com/gvelasquez760/chile-kit/tree/main/mcp) is a stdio MCP server with 13 tools: `validate_rut`, `format_rut`, `rut_check_digit`, `format_clp`, `normalize_phone`, `whatsapp_link`, `search_communes`, `get_region`, `list_banks`, `iva_from_net`, `iva_from_gross`, `get_indicators` (live) and `format_date_chile`. Every tool declares an output schema and returns structured content.
 
 **Claude Code**
 
@@ -79,11 +80,11 @@ Agents that read docs instead of calling tools: [llms.txt](https://gvelasquez760
 
 Utilidades chilenas para TypeScript y agentes de IA, sin dependencias:
 
-- **Validar RUT** y calcular el dígito verificador: `isValidRut("12.345.678-5")`, `formatRut("123456785")`.
+- **Validar RUT** y calcular el dígito verificador: `isValidRut("12.345.678-5")`, `rutCheckDigit("12345678")` → `"5"`, `formatRutInput(valor)` para formatear mientras se escribe.
 - **Formatear pesos chilenos**: `formatCLP(1234567)` → `"$1.234.567"`.
 - **Calcular IVA** (19%) desde neto o bruto, con redondeo SII: `splitGross(9990)`.
 - **Lista de regiones y comunas de Chile** con código CUT oficial, ISO y slug: `getCommunesByRegion("RM")`, `findCommune("ñuñoa")`.
-- **Valor UF, UTM y dólar hoy** desde mindicador.cl: `await getIndicator("uf")`.
+- **Valor UF, UTM y dólar hoy** desde mindicador.cl, con la API oficial de la CMF como respaldo: `await getIndicator("uf", { fallback: cmfSource({ apiKey }) })`.
 - **Códigos de bancos** para transferencias (CMF/SBIF): `getBank("012")` → BancoEstado.
 - **Fechas en hora de Chile** (America/Santiago) sin errores de hidratación: `formatChileDateTime(fecha)`.
 
@@ -127,7 +128,13 @@ Everything is also exported from the package root (`import { formatRut } from "@
 <summary><strong><code>/rut</code></strong>: Validate, normalize and format RUTs</summary>
 
 ```ts
-import { formatRut, isValidRut, normalizeRut } from "@gvelasquez760/chile-kit/rut";
+import {
+  formatRut,
+  formatRutInput,
+  isValidRut,
+  normalizeRut,
+  rutCheckDigit,
+} from "@gvelasquez760/chile-kit/rut";
 
 isValidRut("12.345.678-5"); // true
 isValidRut("10.000.013-k"); // true (K verifier, any case)
@@ -137,9 +144,56 @@ normalizeRut(" 12.345.678-5 "); // "123456785"     store this
 formatRut("123456785"); // "12.345.678-5"  show this
 formatRut("7"); // "7"             too short to parse: comes back as-is
 normalizeRut("hola"); // null            not RUT-shaped
+rutCheckDigit("12.345.678"); // "5"           the verifier for a body
+isValidRut("1-9", { minBody: 1_000_000 }); // false: too short for a person
+formatRutInput("1234567"); // "123.456-7"     as-you-type, for onChange
 ```
 
-Syntactic check only (factors 2..7, 10 → K, 11 → 0; body of 1 to 9 digits). It does not query SII.
+Syntactic check only (factors 2..7, 10 → K, 11 → 0; body of 1 to 9 digits, not all zeros). It does not query SII.
+
+**Minimum length.** One random string in eleven passes modulo 11, so a short typo like `"1-9"` or `"12.345-6"` can be "valid". People's RUTs have bodies of about 1.000.000 and up, so for a person field use `isValidRut(rut, { minBody: 1_000_000 })`; company RUTs are larger (50.000.000 and up). The default (`minBody: 1`) is unchanged.
+
+**As-you-type input.** `formatRutInput` keeps digits and a final K, adds dots and the dash as the value grows (no dash before the second character) and caps it at 9 digits plus the verifier. It treats the last character as the verifier, so check the value with `isValidRut` on blur or submit, not on every keystroke. To keep the caret where the user is typing, count the digits before the caret in the raw value and put the caret after the same number of digits in the formatted one:
+
+```tsx
+"use client";
+import { formatRutInput, isValidRut } from "@gvelasquez760/chile-kit/rut";
+import { useState } from "react";
+
+/** Index in `formatted` right after its `count`-th digit or K. */
+function caretAfter(formatted: string, count: number): number {
+  let seen = 0;
+  for (let i = 0; i < formatted.length; i += 1) {
+    if (seen === count) return i;
+    if (/[0-9K]/.test(formatted[i] ?? "")) seen += 1;
+  }
+  return formatted.length;
+}
+
+export function RutInput() {
+  const [rut, setRut] = useState("");
+  return (
+    <input
+      value={rut}
+      inputMode="text"
+      autoComplete="off"
+      aria-invalid={rut.length > 2 && !isValidRut(rut)}
+      onChange={(event) => {
+        const input = event.target;
+        const next = formatRutInput(input.value);
+        const typed = input.value
+          .slice(0, input.selectionStart ?? undefined)
+          .replace(/[^0-9kK]/g, "");
+        // Write the DOM first so React keeps the caret, even when the value did not change.
+        input.value = next;
+        const caret = caretAfter(next, typed.length);
+        input.setSelectionRange(caret, caret);
+        setRut(next);
+      }}
+    />
+  );
+}
+```
 
 </details>
 
@@ -316,10 +370,15 @@ findBank("Banco Edwards")?.code; // "001": brands map to their bank
 findBank("itau")?.code; // "039"
 findBank("Falabella")?.code; // "051": "Banco" is optional
 getBank("049")?.shortName; // "BICE": Banco Security merged into BICE in 2025
+
+// A bank that opened after this release, or your own label: pass your list.
+const banks = [...BANKS, { code: "070", name: "Banco Nuevo", shortName: "Nuevo", brands: [] }];
+getBank("070", { banks })?.name; // "Banco Nuevo"
+findBank("nuevo", { banks })?.code; // "070"
 ACCOUNT_TYPES; // checking "Cuenta corriente", demand "Cuenta vista", rut "CuentaRUT", savings "Cuenta de ahorro"
 ```
 
-Banks supervised by the CMF, with the three-digit code (ex-SBIF) transfer forms use. Cooperatives and prepaid-card issuers are not banks and are not listed. Banks that merged (Security into BICE, CMF Res. Ex. 10940 of 2025) keep their old code and name as aliases of the surviving bank. The data is frozen.
+Banks supervised by the CMF, with the three-digit code (ex-SBIF) transfer forms use. Cooperatives and prepaid-card issuers are not banks and are not listed. Banks that merged (Security into BICE, CMF Res. Ex. 10940 of 2025) keep their old code and name as aliases of the surviving bank. The data is frozen; extend it with your own list as above instead of mutating it. See [Data freshness](#data-freshness) for how updates ship.
 
 </details>
 
@@ -328,6 +387,7 @@ Banks supervised by the CMF, with the three-digit code (ex-SBIF) transfer forms 
 
 ```ts
 import {
+  cmfSource,
   createMemoryCache,
   getIndicator,
   getIndicators,
@@ -339,6 +399,11 @@ const uf = await getIndicator("uf");
 const usd = await getIndicator("dolar", { date: "2026-12-01" });
 const { utm, euro } = await getIndicators(["utm", "euro"]);
 
+// Production: the official CMF API as a fallback (free key from api.cmfchile.cl).
+const cmf = cmfSource({ apiKey: process.env.CMF_API_KEY ?? "" });
+await getIndicator("uf", { fallback: cmf }); // mindicador first, CMF if it fails
+await getIndicator("uf", { source: cmf }); // CMF only
+
 try {
   await getIndicator("dolar", { date: "2026-12-05" }); // a Saturday: no value
 } catch (error) {
@@ -346,7 +411,9 @@ try {
 }
 ```
 
-Options: `date` (`YYYY-MM-DD`), `cache` (any `{ get, set }`, sync or async; default in-memory with a one-hour TTL; `null` disables it; `createMemoryCache(ttlMs)` builds your own), `fetchOptions` (passed straight to `fetch`), `timeoutMs` (default 10 s), `signal`, `fetch`, `baseUrl`. Uses the global `fetch`; no dependencies.
+Options: `date` (`YYYY-MM-DD`), `cache` (any `{ get, set }`, sync or async; default in-memory with a one-hour TTL; `null` disables it; `createMemoryCache(ttlMs)` builds your own), `fetchOptions` (passed straight to `fetch`), `timeoutMs` (default 10 s), `signal`, `fetch`, `baseUrl`, `source` and `fallback` (an `IndicatorSource` or a list, tried in order when the previous source throws an `IndicatorError`). Uses the global `fetch`; no dependencies.
+
+**Which source.** [mindicador.cl](https://mindicador.cl) is a free, community-run service with no SLA: great for dashboards and side projects. When a wrong or missing value costs money (invoices, quotes, payments), use the official [CMF API](https://api.cmfchile.cl) through `cmfSource`, as the primary source or as the `fallback`. Its key is free; keep it in an environment variable or your secret manager. chile-kit never stores it and masks it in error messages. A custom source is two functions, `url(code, date)` and `parse(body, code, date)`, so you can point it at your own cache or mirror.
 
 </details>
 
@@ -399,6 +466,7 @@ A complete app (cached UF, client RUT form, region and commune selects) lives in
 - **Same output on server and client.** No formatting depends on the runtime's ICU data or time zone.
 - **Normalize for storage, format for display.** `normalizeRut` and `normalizeChileanPhone` give the canonical value you persist and compare; `formatRut` and `formatChileanPhone` give what humans read.
 - **Display-safe.** Formatters accept `null`/`undefined` and degrade to `""`, `"—"` or the input instead of throwing mid-render.
+- **Isolated subpaths.** Pure utilities (`/rut`, `/clp`, `/iva`, `/phone`, `/wa`, `/name`, `/date`), static data (`/regions`, `/banks`) and the network client (`/indicators`) are separate entry points. Importing `/rut` never pulls the commune list or `fetch`, and `sideEffects: false` lets a bundler drop what a root import does not use. CI checks it on every change: `scripts/size.mjs` bundles each subpath like an app would, fails if one goes over its gzip budget or contains data or network code it should not, and checks that `import { formatRut }` from the package root stays tiny.
 - **Official data, cited.** CUT codes from the decree that defines them, bank codes from the regulator.
 - **Strict TypeScript, 100% test coverage**, Biome, knip and dependency-cruiser in CI; `publint` and `attw` check the published package.
 
@@ -406,7 +474,22 @@ A complete app (cached UF, client RUT form, region and commune selects) lives in
 
 - **Regions, provinces and communes.** The record shape builds on the community dataset [juanbrujo/chile-regiones-comunas](https://github.com/juanbrujo/chile-regiones-comunas) (MIT) by [@juanbrujo](https://github.com/juanbrujo) and its contributors, which grew out of [this 2016 gist](https://gist.github.com/juanbrujo/0fd2f4d126b3ce5a95a7dd1f28b3d8dd). The format with region abbreviations as `id` and accent-free commune slugs comes from Gary Velásquez's 2022 contribution to that gist. Codes (CUT), names and provinces were verified one by one against the official source: [Decreto 1115 (2018)](https://www.bcn.cl/leychile/navegar?idNorma=1123248) of the Ministerio del Interior y Seguridad Pública, which created the Ñuble region codes. Region ids are the [ISO 3166-2:CL](https://www.iso.org/obp/ui/#iso:code:3166:CL) codes. CUT codes, names and provinces come from that public, official decree; the community project's MIT notice ships with the package in [THIRD_PARTY_NOTICES.md](https://github.com/gvelasquez760/chile-kit/blob/main/THIRD_PARTY_NOTICES.md).
 - **Banks.** [CMF, Entidades fiscalizadas: Bancos](https://www.cmfchile.cl/portal/principal/623/w4-propertyvalue-29280.html), checked 2026-12-04.
-- **Indicators.** [mindicador.cl](https://mindicador.cl), which republishes Banco Central de Chile and SII values.
+- **Indicators.** [mindicador.cl](https://mindicador.cl), which republishes Banco Central de Chile and SII values, and optionally the official [CMF API](https://api.cmfchile.cl).
+
+## Data freshness
+
+The bank list was checked against the CMF on 2026-12-04, and the regions, provinces and communes against Decreto 1115 (2018), unchanged since its publication. A [scheduled workflow](https://github.com/gvelasquez760/chile-kit/blob/main/.github/workflows/data-check.yml) compares both with their official sources every month and opens an issue with the difference when something changes. Corrections ship as `fix(data):` patch releases, so `^1` picks them up.
+
+You do not have to wait for a release: the exported data is frozen, so pass your own list where it matters (`getBank(code, { banks: [...BANKS, myBank] })`, `findBank(name, { banks })`), and open an issue with the source so everyone gets the fix.
+
+## Maintenance
+
+chile-kit is maintained by one person, [Gary Velásquez](https://github.com/gvelasquez760), in the open. What you can count on:
+
+- **Support.** The latest 1.x minor gets fixes; there is no LTS branch. Breaking changes only come with a new major and are announced in the release notes.
+- **Response time.** Issues and pull requests get a first answer within a week, usually sooner. Security reports follow [SECURITY.md](https://github.com/gvelasquez760/chile-kit/blob/main/SECURITY.md): an acknowledgement within 7 days.
+- **Releases.** Every release is built and published by GitHub Actions from `main` with [semantic-release](https://github.com/semantic-release/semantic-release), never from a laptop. npm packages carry [provenance](https://docs.npmjs.com/generating-provenance-statements) that links each tarball to the commit and workflow run that built it: check it with `npm audit signatures` or on the npm page.
+- **Supply chain.** No runtime dependencies in `@gvelasquez760/chile-kit`; Dependabot keeps the toolchain and Actions current, and the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/gvelasquez760/chile-kit) is public.
 
 ## Contributing
 
