@@ -1,5 +1,7 @@
 # Publishes @gvelasquez760/chile-kit and @gvelasquez760/chile-kit-mcp to npm
-# (with provenance) and to GitHub Packages when a v* tag is pushed. Re-run it
+# (with provenance) and to GitHub Packages when a v* tag is pushed, and the core
+# to JSR when the repository variable JSR_PUBLISH is "true" (the JSR package
+# must first be created on jsr.io and linked to this repository). Re-run it
 # by hand (workflow_dispatch) after adding the NPM_TOKEN secret: every step
 # skips a version that is already on its registry, so re-runs are safe.
 name: Release
@@ -29,6 +31,12 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Versions match
+        run: |
+          v=$(node -p "require('./package.json').version")
+          for f in mcp/package.json jsr.json mcp/server.json; do
+            [ "$(node -p "require('./$f').version")" = "$v" ] || { echo "$f is not at $v"; exit 1; }
+          done
       - run: pnpm run check
       - run: pnpm run build && pnpm --dir mcp test && pnpm --dir mcp build
       # Auth goes through npm's env-config channel: pnpm ignores ${VAR} expansion in .npmrc.
@@ -58,3 +66,6 @@ jobs:
                 pnpm --dir "$dir" publish --registry https://npm.pkg.github.com --no-git-checks
             fi
           done
+      - name: Publish to JSR
+        if: vars.JSR_PUBLISH == 'true'
+        run: npx -y jsr publish

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://jsr.io/schema/config-file.v1.json",
+  "name": "@gvelasquez760/chile-kit",
+  "version": "1.0.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./banks": "./src/banks.ts",
+    "./clp": "./src/clp.ts",
+    "./date": "./src/date.ts",
+    "./indicators": "./src/indicators.ts",
+    "./iva": "./src/iva.ts",
+    "./name": "./src/name.ts",
+    "./phone": "./src/phone.ts",
+    "./regions": "./src/regions.ts",
+    "./rut": "./src/rut.ts",
+    "./wa": "./src/wa.ts"
+  },
+  "publish": {
+    "include": ["src/**/*.ts", "README.md", "LICENSE"],
+    "exclude": ["src/**/*.test.ts"]
+  }
+}
