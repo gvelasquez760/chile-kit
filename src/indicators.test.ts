@@ -177,14 +177,42 @@ describe("timeouts and abort signals", () => {
       }),
   );
 
-  it("aborts after timeoutMs", async () => {
+  it("times out after timeoutMs with reason timeout", async () => {
     const error = await getIndicator("uf", {
       fetch: hangingFetch,
       cache: null,
       timeoutMs: 5,
     }).catch((e: unknown) => e);
-    expect(error).toMatchObject({ reason: "network" });
+    expect(error).toMatchObject({ name: "IndicatorError", reason: "timeout", code: "uf" });
+    expect((error as IndicatorError).message).toContain("5 ms");
     expect((error as IndicatorError).cause).toBeInstanceOf(Error);
+  });
+
+  it("times out even when fetch ignores the signal", async () => {
+    const deaf = vi.fn(() => new Promise<Response>(() => undefined));
+    await expect(
+      getIndicator("uf", { fetch: deaf, cache: null, timeoutMs: 5 }),
+    ).rejects.toMatchObject({ reason: "timeout" });
+  });
+
+  it("times out when the headers arrive but the body stalls", async () => {
+    const stalled = { ok: true, status: 200, json: () => new Promise(() => undefined) };
+    const fetch = vi.fn(async () => stalled as unknown as Response);
+    await expect(getIndicator("uf", { fetch, cache: null, timeoutMs: 5 })).rejects.toMatchObject({
+      reason: "timeout",
+    });
+  });
+
+  it("reports network when the caller aborts while the body is read", async () => {
+    const controller = new AbortController();
+    const stalled = { ok: true, status: 200, json: () => new Promise(() => undefined) };
+    const fetch = vi.fn(async () => {
+      queueMicrotask(() => controller.abort(new Error("user cancelled")));
+      return stalled as unknown as Response;
+    });
+    await expect(
+      getIndicator("uf", { fetch, cache: null, signal: controller.signal }),
+    ).rejects.toMatchObject({ reason: "network" });
   });
 
   it("aborts when the caller's signal aborts", async () => {

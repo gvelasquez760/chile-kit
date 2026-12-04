@@ -36,8 +36,10 @@ export interface IndicatorCache {
 
 /** Why a fetch failed. */
 export type IndicatorErrorReason =
-  /** The request could not be sent or was aborted (DNS, offline, timeout). */
+  /** The request could not be sent or the caller's signal aborted it (DNS, offline, CORS). */
   | "network"
+  /** No complete answer (headers and body) within `timeoutMs`. */
+  | "timeout"
   /** The API answered with a non-2xx status (see `status`). */
   | "http"
   /** The API answered 2xx with a body this module does not understand. */
@@ -94,7 +96,7 @@ export interface GetIndicatorOptions {
   readonly date?: string;
   /** Cache to use. Default: a process-wide in-memory cache (1 h TTL). Pass `null` to disable. */
   readonly cache?: IndicatorCache | null;
-  /** Request timeout in milliseconds. Default `10_000`. */
+  /** Time limit for the whole request, headers and body, in milliseconds. Default `10_000`. */
   readonly timeoutMs?: number;
   /** Abort signal, combined with the timeout. */
   readonly signal?: AbortSignal;
@@ -111,18 +113,37 @@ export interface GetIndicatorOptions {
 
 let defaultCache: IndicatorCache | undefined;
 
-/** An abort signal that fires after `ms` or when `outer` aborts (no AbortSignal.any: not in every edge runtime). */
-function withTimeout(
-  ms: number,
-  outer?: AbortSignal,
-): { signal: AbortSignal; dispose: () => void } {
+interface Deadline {
+  /** Aborts after the time limit or when the caller's signal aborts. */
+  readonly signal: AbortSignal;
+  /** Rejects when `signal` aborts: race it with any step, even one that ignores the signal. */
+  readonly aborted: Promise<never>;
+  /** True when the time limit (not the caller) aborted the request. */
+  timedOut(): boolean;
+  dispose(): void;
+}
+
+/** A deadline of `ms` combined with the caller's signal (no AbortSignal.any: not in every edge runtime). */
+function deadline(ms: number, outer?: AbortSignal): Deadline {
   const controller = new AbortController();
+  let timedOut = false;
   const abort = () => controller.abort(outer?.reason);
-  const timer = setTimeout(() => controller.abort(new Error(`Timed out after ${ms} ms`)), ms);
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort(new Error(`Timed out after ${ms} ms`));
+  }, ms);
   if (outer?.aborted) abort();
   else outer?.addEventListener("abort", abort, { once: true });
+  const aborted = new Promise<never>((_resolve, reject) => {
+    const fail = () => reject(controller.signal.reason);
+    if (controller.signal.aborted) fail();
+    else controller.signal.addEventListener("abort", fail, { once: true });
+  });
+  aborted.catch(() => undefined); // only observed through Promise.race
   return {
     signal: controller.signal,
+    aborted,
+    timedOut: () => timedOut,
     dispose: () => {
       clearTimeout(timer);
       outer?.removeEventListener("abort", abort);
@@ -164,28 +185,40 @@ async function requestJson(
   options: GetIndicatorOptions,
 ): Promise<ApiResponse> {
   const fetchImpl = options.fetch ?? globalThis.fetch;
-  const { signal, dispose } = withTimeout(options.timeoutMs ?? 10_000, options.signal);
-  let response: Response;
+  const ms = options.timeoutMs ?? 10_000;
+  const request = deadline(ms, options.signal);
+  const aborted = (cause: unknown) =>
+    request.timedOut()
+      ? new IndicatorError("timeout", code, `${url} did not answer within ${ms} ms`, { cause })
+      : new IndicatorError("network", code, `Could not reach ${url}`, { cause });
   try {
-    response = await fetchImpl(url, {
-      ...options.fetchOptions,
-      headers: { accept: "application/json", ...headersOf(options.fetchOptions) },
-      signal,
-    });
-  } catch (cause) {
-    throw new IndicatorError("network", code, `Could not reach ${url}`, { cause });
+    let response: Response;
+    try {
+      response = await Promise.race([
+        fetchImpl(url, {
+          ...options.fetchOptions,
+          headers: { accept: "application/json", ...headersOf(options.fetchOptions) },
+          signal: request.signal,
+        }),
+        request.aborted,
+      ]);
+    } catch (cause) {
+      throw aborted(cause);
+    }
+    if (!response.ok) {
+      throw new IndicatorError("http", code, `${url} answered HTTP ${response.status}`, {
+        status: response.status,
+      });
+    }
+    try {
+      // The body counts against the deadline too: a server can send headers and then stall.
+      return (await Promise.race([response.json(), request.aborted])) as ApiResponse;
+    } catch (cause) {
+      if (request.signal.aborted) throw aborted(cause);
+      throw new IndicatorError("invalid-response", code, `${url} did not return JSON`, { cause });
+    }
   } finally {
-    dispose();
-  }
-  if (!response.ok) {
-    throw new IndicatorError("http", code, `${url} answered HTTP ${response.status}`, {
-      status: response.status,
-    });
-  }
-  try {
-    return (await response.json()) as ApiResponse;
-  } catch (cause) {
-    throw new IndicatorError("invalid-response", code, `${url} did not return JSON`, { cause });
+    request.dispose();
   }
 }
 
@@ -228,7 +261,7 @@ function toValue(
  * uf.value; // 39643.59
  * ```
  *
- * Throws {@link IndicatorError} (`reason`: `"network"`, `"http"`,
+ * Throws {@link IndicatorError} (`reason`: `"network"`, `"timeout"`, `"http"`,
  * `"invalid-response"`, `"not-found"`) and `RangeError` for an unknown
  * code or a malformed date.
  */
