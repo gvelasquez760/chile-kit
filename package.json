@@ -139,7 +139,7 @@
     "dependency-cruiser": "^18.2.0",
     "knip": "^6.33.0",
     "publint": "^0.3.15",
-    "semantic-release": "^26.0.1",
+    "semantic-release": "^25.0.9",
     "tsup": "^8.5.1",
     "typescript": "^7.0.2",
     "vite": "^8.2.2",
