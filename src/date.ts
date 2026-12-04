@@ -30,7 +30,12 @@ export interface ChileDateParts {
   readonly weekday: number;
 }
 
-/** Anything that identifies an instant: a `Date`, epoch milliseconds or an ISO string. */
+/**
+ * Anything that identifies an instant: a `Date`, epoch milliseconds or an ISO
+ * string. A date-only string (`"2026-12-04"`, what `<input type="date">` and
+ * {@link toChileISODate} give) is a Chilean calendar date: midnight in Santiago,
+ * not midnight UTC, so it never shifts to the previous day.
+ */
 export type DateInput = Date | number | string;
 
 const MONTHS = [
@@ -67,8 +72,27 @@ const WEEKDAY_KEYS = "SunMonTueWedThuFriSat";
 
 let formatter: Intl.DateTimeFormat | undefined;
 
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Midnight in Santiago of a calendar date. Chile is UTC-3 or UTC-4, so midnight
+ * is 03:00 or 04:00 UTC; on the September day when DST skips midnight, the day
+ * starts at 01:00 (05:00 UTC is the last candidate). An impossible date such as
+ * "2026-02-31" matches no candidate and gives `undefined`.
+ */
+function chileMidnight(year: number, month: number, day: number): Date | undefined {
+  for (const utcHour of [3, 4, 5]) {
+    const date = new Date(Date.UTC(year, month - 1, day, utcHour));
+    const p = partsOf(date);
+    if (p.year === year && p.month === month && p.day === day) return date;
+  }
+  return undefined;
+}
+
 function toDate(input: DateInput | null | undefined): Date | undefined {
   if (input == null || input === "") return undefined;
+  const dateOnly = typeof input === "string" ? DATE_ONLY.exec(input) : null;
+  if (dateOnly) return chileMidnight(Number(dateOnly[1]), Number(dateOnly[2]), Number(dateOnly[3]));
   const date = input instanceof Date ? input : new Date(input);
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
@@ -81,7 +105,10 @@ function toDate(input: DateInput | null | undefined): Date | undefined {
  */
 export function getChileDateParts(input: DateInput | null | undefined): ChileDateParts | undefined {
   const date = toDate(input);
-  if (!date) return undefined;
+  return date ? partsOf(date) : undefined;
+}
+
+function partsOf(date: Date): ChileDateParts {
   formatter ??= new Intl.DateTimeFormat("en-US", {
     timeZone: CHILE_TIME_ZONE,
     hourCycle: "h23",

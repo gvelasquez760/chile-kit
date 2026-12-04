@@ -79,39 +79,46 @@ const ALIASES: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** All 16 regions, north to south. */
-export const REGIONS: readonly Region[] = REGION_DATA.map(
-  ({ code, id, name, abbreviation, romanNumber }) => ({
-    id,
-    code,
-    iso: `CL-${id}`,
-    name,
-    abbreviation,
-    romanNumber,
-  }),
+export const REGIONS: readonly Region[] = Object.freeze(
+  REGION_DATA.map(({ code, id, name, abbreviation, romanNumber }) =>
+    Object.freeze({ id, code, iso: `CL-${id}`, name, abbreviation, romanNumber }),
+  ),
 );
 
 /** All 56 provinces, grouped by region (north to south). */
-export const PROVINCES: readonly Province[] = REGION_DATA.flatMap((region) =>
-  region.provinces.map(({ code, name }) => ({ code, name, regionCode: region.code })),
+export const PROVINCES: readonly Province[] = Object.freeze(
+  REGION_DATA.flatMap((region) =>
+    region.provinces.map(({ code, name }) =>
+      Object.freeze({ code, name, regionCode: region.code }),
+    ),
+  ),
 );
 
 /** All 346 communes, grouped by region and province, in CUT order. */
-export const COMMUNES: readonly Commune[] = REGION_DATA.flatMap((region) =>
-  region.provinces.flatMap((province) =>
-    province.communes.map(([code, name]) => ({
-      id: slugify(name),
-      code,
-      name,
-      provinceCode: province.code,
-      regionCode: region.code,
-    })),
+export const COMMUNES: readonly Commune[] = Object.freeze(
+  REGION_DATA.flatMap((region) =>
+    region.provinces.flatMap((province) =>
+      province.communes.map(([code, name]) =>
+        Object.freeze({
+          id: slugify(name),
+          code,
+          name,
+          provinceCode: province.code,
+          regionCode: region.code,
+        }),
+      ),
+    ),
   ),
 );
 
 const regionByKey = new Map<string, Region>();
 for (const r of REGIONS) {
-  for (const key of [r.code, r.id, r.iso, r.abbreviation]) regionByKey.set(key.toUpperCase(), r);
+  for (const key of [r.code, r.id, r.iso, r.abbreviation, r.romanNumber]) {
+    regionByKey.set(key.toUpperCase(), r);
+  }
 }
+// The Metropolitan region is written "RM", but older texts number it XIII.
+regionByKey.set("XIII", regionByKey.get("RM") as Region);
 /** Short names people use for regions with long official names. */
 const REGION_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "06": ["O'Higgins", "Libertador Bernardo O'Higgins"],
@@ -140,7 +147,8 @@ function padCode(code: string | number, length: number): string {
 
 /**
  * Look up a region by CUT code (`"13"`, `13`, `"01"`, `1`), id (`"RM"`),
- * ISO code (`"CL-RM"`) or legal abbreviation (`"NUBLE"`). Case-insensitive.
+ * ISO code (`"CL-RM"`), legal abbreviation (`"NUBLE"`) or roman numeral
+ * (`"XVI"`). Case-insensitive.
  */
 export function getRegion(key: string | number | null | undefined): Region | undefined {
   if (key == null) return undefined;
