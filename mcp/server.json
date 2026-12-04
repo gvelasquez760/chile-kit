@@ -17,7 +17,15 @@
       "version": "1.0.0",
       "transport": {
         "type": "stdio"
-      }
+      },
+      "environmentVariables": [
+        {
+          "name": "CMF_API_KEY",
+          "description": "Optional free key from api.cmfchile.cl: get_indicators falls back to the official CMF API when mindicador.cl fails.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
     }
   ]
 }

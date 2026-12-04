@@ -1,6 +1,7 @@
 // MCP server exposing chile-kit as tools for AI agents.
 //
-// Every tool returns its result as JSON text. Inputs are validated with zod
+// Every tool returns its result as structured content (with an output schema)
+// and the same JSON as text. Inputs are validated with zod
 // before they reach chile-kit; invalid business input (a bad RUT, an unknown
 // commune) is a normal result, not an error, so the agent can act on it.
 
@@ -22,6 +23,7 @@ import {
   getProvincesByRegion,
   getRegion,
   INDICATOR_CODES,
+  type IndicatorSource,
   type IndicatorValue,
   isValidRut,
   ivaFromNet,
@@ -29,6 +31,7 @@ import {
   normalizeRut,
   REGIONS,
   roundClp,
+  rutCheckDigit,
   searchCommunes,
   splitGross,
   toChileISODate,
@@ -42,10 +45,17 @@ import pkg from "../package.json" with { type: "json" };
 export interface ServerOptions {
   /** `fetch` used by `get_indicators`. Default: the global `fetch`. */
   readonly fetch?: typeof fetch;
+  /** Indicator source for `get_indicators`. Default: mindicador.cl. */
+  readonly source?: IndicatorSource;
+  /** Sources tried when the first fails, e.g. `cmfSource({ apiKey })`. */
+  readonly fallback?: IndicatorSource | readonly IndicatorSource[];
 }
 
-function json(value: unknown): CallToolResult {
-  return { content: [{ type: "text", text: JSON.stringify(value, null, 2) }] };
+function json(value: Record<string, unknown>): CallToolResult {
+  return {
+    content: [{ type: "text", text: JSON.stringify(value, null, 2) }],
+    structuredContent: value,
+  };
 }
 
 function failure(message: string): CallToolResult {
@@ -54,6 +64,31 @@ function failure(message: string): CallToolResult {
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
 const LIVE = { readOnlyHint: true, openWorldHint: true } as const;
+
+/** Largest amount the IVA tools accept: beyond it, results lose peso precision. */
+const MAX_AMOUNT = 1e15;
+const amount = (what: string) =>
+  z
+    .number()
+    .min(-MAX_AMOUNT, `${what} must be at least -1e15 pesos`)
+    .max(MAX_AMOUNT, `${what} must be at most 1e15 pesos (one thousand trillion)`)
+    .describe(`${what} in pesos, up to 1e15.`);
+
+const nullableString = z.string().nullable();
+const ivaOutput = z.object({ net: z.number(), iva: z.number(), gross: z.number() });
+const commune = z.object({
+  id: z.string(),
+  code: z.string(),
+  name: z.string(),
+  provinceCode: z.string(),
+  regionCode: z.string(),
+});
+const indicatorValue = z.object({
+  code: z.string(),
+  name: z.string(),
+  value: z.number(),
+  date: z.string(),
+});
 
 const rate = z
   .number()
@@ -68,7 +103,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     { name: "chile-kit", version: pkg.version },
     {
       instructions:
-        "Chilean data and formatting: RUT, pesos (CLP), IVA, regions and communes, banks, UF/UTM/dólar/euro and dates. Amounts are whole Chilean pesos, dates are shown in America/Santiago, and get_indicators is the only tool that uses the network (mindicador.cl).",
+        "Chilean data and formatting: RUT, pesos (CLP), IVA, regions and communes, banks, UF/UTM/dólar/euro and dates. Amounts are whole Chilean pesos, dates are shown in America/Santiago, and get_indicators is the only tool that uses the network (mindicador.cl, plus the official CMF API when the server has a CMF_API_KEY).",
     },
   );
 
@@ -80,6 +115,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
       description:
         "Check a Chilean RUT (national ID / tax number) with the modulo-11 verifier digit. Accepts any format: '12.345.678-5', '123456785', '12345678-5'. Syntactic check only, no registry lookup.",
       inputSchema: z.strictObject({ rut: z.string().describe("The RUT to check, in any format.") }),
+      outputSchema: { valid: z.boolean(), normalized: nullableString, formatted: nullableString },
     },
     ({ rut }) =>
       json({
@@ -99,9 +135,34 @@ export function createServer(options: ServerOptions = {}): McpServer {
       inputSchema: z.strictObject({
         rut: z.string().describe("The RUT, with or without dots and dash."),
       }),
+      outputSchema: { formatted: z.string(), normalized: nullableString, valid: z.boolean() },
     },
     ({ rut }) =>
       json({ formatted: formatRut(rut), normalized: normalizeRut(rut), valid: isValidRut(rut) }),
+  );
+
+  server.registerTool(
+    "rut_check_digit",
+    {
+      title: "RUT check digit",
+      annotations: READ_ONLY,
+      description:
+        "Compute the verifier digit (dígito verificador, 0-9 or K) of a Chilean RUT body with modulo 11, and the full formatted RUT: 12345678 → '5', '12.345.678-5'.",
+      inputSchema: z.strictObject({
+        body: z
+          .union([z.string().min(1), z.number().int()])
+          .describe("RUT body without the verifier: 12345678 or '12.345.678'."),
+      }),
+      outputSchema: { body: z.string(), checkDigit: z.string(), rut: z.string() },
+    },
+    ({ body }) => {
+      const checkDigit = rutCheckDigit(body);
+      if (!checkDigit) {
+        return failure(`Invalid RUT body "${body}": expected 1 to 9 digits, not all zeros.`);
+      }
+      const digits = String(body).replace(/[.\s]/g, "");
+      return json({ body: digits, checkDigit, rut: formatRut(digits + checkDigit) });
+    },
   );
 
   server.registerTool(
@@ -112,6 +173,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
       description:
         "Format an amount as Chilean pesos (CLP), es-CL style, no decimals: 1234567 → '$1.234.567'.",
       inputSchema: z.strictObject({ amount: z.number().finite().describe("Amount in pesos.") }),
+      outputSchema: { formatted: z.string() },
     },
     ({ amount }) => json({ formatted: formatCLP(amount) }),
   );
@@ -124,6 +186,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
       description:
         "Normalize a Chilean mobile number to E.164 ('+56912345678') and a display form ('+56 9 1234 5678'). Accepts '912345678', '9 1234 5678', '+56 9 1234 5678'. Returns valid=false for landlines and malformed numbers.",
       inputSchema: z.strictObject({ phone: z.string().describe("The phone number, any format.") }),
+      outputSchema: { valid: z.boolean(), e164: nullableString, display: nullableString },
     },
     ({ phone }) => {
       const e164 = normalizeChileanPhone(phone);
@@ -142,6 +205,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
         phone: z.string().describe("Phone number, any format. Chilean mobiles are normalized."),
         text: z.string().optional().describe("Optional message to prefill."),
       }),
+      outputSchema: { url: nullableString },
     },
     ({ phone, text }) => json({ url: buildWaLink(phone, text) }),
   );
@@ -152,7 +216,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
       title: "Search communes",
       annotations: READ_ONLY,
       description:
-        "Search Chile's 346 communes (comunas) by name, ignoring accents and case ('nunoa' finds 'Ñuñoa'). Returns official CUT codes, slugs and region. Prefix matches first.",
+        "Search Chile's 346 communes (comunas) by name, ignoring accents and case ('nunoa' finds 'Ñuñoa'). Returns { communes } with official CUT codes, slugs and region. Prefix matches first.",
       inputSchema: z.strictObject({
         query: z.string().min(1).describe("Part of a commune name."),
         region: z
@@ -163,6 +227,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
           ),
         limit: z.number().int().min(1).max(346).optional().describe("Max results. Default 10."),
       }),
+      outputSchema: { communes: z.array(commune.extend({ region: z.string().optional() })) },
     },
     ({ query, region, limit }) => {
       if (region !== undefined && !getRegion(region)) {
@@ -170,12 +235,12 @@ export function createServer(options: ServerOptions = {}): McpServer {
           `Unknown region "${region}": use a CUT code ('13'), id ('RM'), ISO code ('CL-RM') or roman numeral ('XIII').`,
         );
       }
-      return json(
-        searchCommunes(query, { region, limit: limit ?? 10 }).map((commune) => ({
+      return json({
+        communes: searchCommunes(query, { region, limit: limit ?? 10 }).map((commune) => ({
           ...commune,
           region: getRegion(commune.regionCode)?.name,
         })),
-      );
+      });
     },
   );
 
@@ -191,6 +256,25 @@ export function createServer(options: ServerOptions = {}): McpServer {
           .union([z.string().min(1), z.number().int()])
           .describe("Region CUT code (13 or '13'), id, ISO code, roman numeral or name."),
       }),
+      outputSchema: {
+        found: z.boolean(),
+        id: z.string().optional(),
+        code: z.string().optional(),
+        iso: z.string().optional(),
+        name: z.string().optional(),
+        abbreviation: z.string().optional(),
+        romanNumber: z.string().optional(),
+        provinces: z
+          .array(z.object({ code: z.string(), name: z.string(), regionCode: z.string() }))
+          .optional(),
+        communes: z
+          .array(z.object({ code: z.string(), id: z.string(), name: z.string() }))
+          .optional(),
+        regions: z
+          .array(z.object({ id: z.string(), code: z.string(), name: z.string() }))
+          .optional()
+          .describe("Valid regions, when nothing matched."),
+      },
     },
     ({ region }) => {
       const key = String(region);
@@ -218,6 +302,17 @@ export function createServer(options: ServerOptions = {}): McpServer {
       description:
         "List banks operating in Chile with their CMF (ex-SBIF) codes, as used in transfer forms, plus the account types (cuenta corriente, vista, CuentaRUT, ahorro).",
       inputSchema: z.strictObject({}),
+      outputSchema: {
+        banks: z.array(
+          z.object({
+            code: z.string(),
+            name: z.string(),
+            shortName: z.string(),
+            brands: z.array(z.string()),
+          }),
+        ),
+        accountTypes: z.array(z.object({ id: z.string(), label: z.string() })),
+      },
     },
     () => json({ banks: BANKS, accountTypes: ACCOUNT_TYPES }),
   );
@@ -230,9 +325,10 @@ export function createServer(options: ServerOptions = {}): McpServer {
       description:
         "Given a net amount in pesos (IVA excluded), return the IVA and the gross total, rounded to whole pesos like SII does. Default rate 19%.",
       inputSchema: z.strictObject({
-        net: z.number().finite().describe("Net amount in pesos."),
+        net: amount("Net amount"),
         rate,
       }),
+      outputSchema: ivaOutput.shape,
     },
     ({ net, rate }) => {
       const iva = ivaFromNet(net, rate);
@@ -249,11 +345,12 @@ export function createServer(options: ServerOptions = {}): McpServer {
       description:
         "Split a gross price in pesos (IVA included) into net and IVA, rounded to whole pesos so net + iva = gross. Default rate 19%.",
       inputSchema: z.strictObject({
-        gross: z.number().finite().describe("Gross amount in pesos."),
+        gross: amount("Gross amount"),
         rate,
       }),
+      outputSchema: ivaOutput.shape,
     },
-    ({ gross, rate }) => json(splitGross(gross, rate)),
+    ({ gross, rate }) => json({ ...splitGross(gross, rate) }),
   );
 
   server.registerTool(
@@ -275,11 +372,22 @@ export function createServer(options: ServerOptions = {}): McpServer {
           .optional()
           .describe("Date YYYY-MM-DD. Default: latest."),
       }),
+      outputSchema: {
+        values: z.record(z.string(), indicatorValue),
+        errors: z.record(z.string(), z.string()).optional(),
+      },
     },
     async ({ codes, date }) => {
       const wanted = codes ?? INDICATOR_CODES;
       const settled = await Promise.allSettled(
-        wanted.map((code) => getIndicator(code, { date, fetch: options.fetch })),
+        wanted.map((code) =>
+          getIndicator(code, {
+            date,
+            fetch: options.fetch,
+            source: options.source,
+            fallback: options.fallback,
+          }),
+        ),
       );
       const values: Record<string, IndicatorValue> = {};
       const errors: Record<string, string> = {};
@@ -300,7 +408,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
       title: "Format date in Chile",
       annotations: READ_ONLY,
       description:
-        "Format an instant in Chile's time zone (America/Santiago), whatever the server time zone. Returns the Chilean calendar date, time and es-CL text forms.",
+        "Format an instant or a 'YYYY-MM-DD' date in Chile's time zone (America/Santiago), whatever the server time zone. Returns the Chilean calendar date, time and es-CL text forms.",
       inputSchema: z.strictObject({
         date: z
           .string()
@@ -313,6 +421,13 @@ export function createServer(options: ServerOptions = {}): McpServer {
           .optional()
           .describe("Date style. Default 'long'."),
       }),
+      outputSchema: {
+        timeZone: z.string(),
+        isoDate: z.string(),
+        date: z.string(),
+        time: z.string(),
+        dateTime: z.string(),
+      },
     },
     ({ date, style }) => {
       const input = date === undefined ? Date.now() : /^[0-9]+$/.test(date) ? Number(date) : date;

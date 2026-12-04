@@ -1,3 +1,4 @@
+import { mindicadorSource } from "@gvelasquez760/chile-kit";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -34,6 +35,7 @@ async function callJson(c: Client, name: string, args: Record<string, unknown> =
 const TOOLS = [
   "validate_rut",
   "format_rut",
+  "rut_check_digit",
   "format_clp",
   "normalize_phone",
   "whatsapp_link",
@@ -155,7 +157,9 @@ describe("phone tools", () => {
 describe("geography tools", () => {
   it("search_communes is accent-insensitive and adds the region name", async () => {
     const c = await connect();
-    const [nunoa] = await callJson(c, "search_communes", { query: "nunoa" });
+    const {
+      communes: [nunoa],
+    } = await callJson(c, "search_communes", { query: "nunoa" });
     expect(nunoa).toMatchObject({
       code: "13120",
       name: "Ñuñoa",
@@ -166,8 +170,12 @@ describe("geography tools", () => {
 
   it("search_communes filters by region and limits (default 10)", async () => {
     const c = await connect();
-    expect(await callJson(c, "search_communes", { query: "a" })).toHaveLength(10);
-    const rm = await callJson(c, "search_communes", { query: "san", region: "RM", limit: 3 });
+    expect((await callJson(c, "search_communes", { query: "a" })).communes).toHaveLength(10);
+    const { communes: rm } = await callJson(c, "search_communes", {
+      query: "san",
+      region: "RM",
+      limit: 3,
+    });
     expect(rm).toHaveLength(3);
     expect(rm.every((x: { regionCode: string }) => x.regionCode === "13")).toBe(true);
   });
@@ -346,5 +354,59 @@ describe("regressions from the 1.0.0 end-to-end test", () => {
       normalized: null,
       formatted: null,
     });
+  });
+});
+
+describe("1.1.0", () => {
+  it("every tool declares an output schema and returns matching structured content", async () => {
+    const c = await connect();
+    const { tools } = await c.listTools();
+    for (const tool of tools) expect(tool.outputSchema?.type).toBe("object");
+    const result = await c.callTool({ name: "validate_rut", arguments: { rut: "12.345.678-5" } });
+    const [first] = result.content as { text: string }[];
+    expect(result.structuredContent).toEqual(JSON.parse(first?.text ?? ""));
+  });
+
+  it("rut_check_digit computes the verifier and the full RUT", async () => {
+    const c = await connect();
+    expect(await callJson(c, "rut_check_digit", { body: "12.345.678" })).toEqual({
+      body: "12345678",
+      checkDigit: "5",
+      rut: "12.345.678-5",
+    });
+    expect((await callJson(c, "rut_check_digit", { body: 10000013 })).checkDigit).toBe("K");
+    const { isError, text } = await call(c, "rut_check_digit", { body: "abc" });
+    expect(isError).toBe(true);
+    expect(text).toContain("Invalid RUT body");
+  });
+
+  it("IVA tools reject absurd amounts with a clear error instead of returning null", async () => {
+    const c = await connect();
+    const net = await call(c, "iva_from_net", { net: 1e308 });
+    expect(net.isError).toBe(true);
+    expect(net.text).toContain("at most 1e15");
+    expect((await call(c, "iva_from_gross", { gross: -1e308 })).text).toContain("at least -1e15");
+    expect((await callJson(c, "iva_from_net", { net: 1e15 })).gross).toBe(1.19e15);
+  });
+
+  it("get_indicators uses the configured source and fallback", async () => {
+    const fetch = vi.fn(async (url: string | URL | Request) =>
+      String(url).includes("backup.test")
+        ? new Response(
+            JSON.stringify({
+              nombre: "Unidad de fomento (UF)",
+              serie: [{ fecha: "2026-12-05T03:00:00.000Z", valor: 39650.1 }],
+            }),
+          )
+        : new Response("down", { status: 503 }),
+    );
+    const c = await connect({
+      fetch,
+      source: mindicadorSource({ baseUrl: "https://primary.test" }),
+      fallback: mindicadorSource({ baseUrl: "https://backup.test" }),
+    });
+    const result = await callJson(c, "get_indicators", { codes: ["uf"], date: "2026-11-30" });
+    expect(result.values.uf.value).toBe(39650.1);
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 });
