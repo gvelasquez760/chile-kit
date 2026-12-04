@@ -1,0 +1,33 @@
+# OpenSSF Scorecard: scores the repository's security practices (branch protection, pinned
+# actions, token permissions, signed releases…) and publishes the result for the README badge.
+# Actions here are pinned by commit SHA, as Scorecard requires for published results.
+name: Scorecard
+
+on:
+  branch_protection_rule:
+  schedule:
+    - cron: "41 7 * * 1" # Mondays 07:41 UTC
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write # upload the SARIF to code scanning
+      id-token: write # publish results to the Scorecard API (badge)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          sarif_file: results.sarif

@@ -1,0 +1,28 @@
+# Weekly updates for GitHub Actions and the npm toolchain. The published packages have no
+# runtime dependencies (chile-kit) or a deliberate few (the MCP server's SDK and zod), so
+# updates are grouped to keep the PR count low; CI must pass before anything merges.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-dependencies:
+        dependency-type: development
+      mcp-runtime:
+        dependency-type: production
+    commit-message:
+      prefix: chore
+      prefix-development: chore
+    open-pull-requests-limit: 5

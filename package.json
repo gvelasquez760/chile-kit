@@ -124,9 +124,10 @@
     "knip": "knip",
     "depcruise": "depcruise src",
     "check": "pnpm lint && pnpm typecheck && pnpm knip && pnpm depcruise && pnpm coverage",
-    "verify": "pnpm check && pnpm build && pnpm check:package && pnpm --dir mcp typecheck && pnpm --dir mcp test && pnpm --dir mcp build && node scripts/release.mjs pack",
+    "verify": "pnpm check && pnpm build && pnpm check:package && pnpm size && pnpm --dir mcp typecheck && pnpm --dir mcp test && pnpm --dir mcp build && node scripts/release.mjs pack",
     "check:package": "publint && attw --pack . --profile esm-only",
-    "size": "node scripts/size.mjs"
+    "size": "node scripts/size.mjs",
+    "check:data": "node scripts/check-data.mjs"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.2",
@@ -136,6 +137,7 @@
     "@vitest/coverage-v8": "^4.1.11",
     "conventional-changelog-conventionalcommits": "^9.3.1",
     "dependency-cruiser": "^18.2.0",
+    "esbuild": "^0.27.7",
     "knip": "^6.33.0",
     "publint": "^0.3.15",
     "semantic-release": "^25.0.9",
