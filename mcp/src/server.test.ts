@@ -210,7 +210,9 @@ describe("get_indicators", () => {
     const c = await connect({ fetch });
     const result = await callJson(c, "get_indicators", { codes: ["uf"], date: "2026-12-04" });
     expect(result).toEqual({
-      uf: { code: "uf", name: "Unidad de fomento (UF)", value: 39643.59, date: "2026-12-04" },
+      values: {
+        uf: { code: "uf", name: "Unidad de fomento (UF)", value: 39643.59, date: "2026-12-04" },
+      },
     });
     expect(fetch).toHaveBeenCalledWith(
       "https://mindicador.cl/api/uf/04-12-2026",
@@ -222,7 +224,7 @@ describe("get_indicators", () => {
     const fetch = vi.fn(async () => new Response(JSON.stringify(body)));
     const c = await connect({ fetch });
     const result = await callJson(c, "get_indicators", { date: "2026-12-03" });
-    expect(Object.keys(result)).toEqual(["uf", "utm", "dolar", "euro"]);
+    expect(Object.keys(result.values)).toEqual(["uf", "utm", "dolar", "euro"]);
   });
 
   it("reports API failures as tool errors", async () => {
@@ -271,5 +273,78 @@ describe("format_date_chile", () => {
     const c = await connect();
     const { isError } = await call(c, "format_date_chile", { date: "yesterday-ish" });
     expect(isError).toBe(true);
+  });
+});
+
+describe("regressions from the 1.0.0 end-to-end test", () => {
+  it("rejects unknown arguments instead of ignoring them", async () => {
+    const c = await connect({ fetch: vi.fn() });
+    const indicators = await call(c, "get_indicators", { code: "dolar" });
+    expect(indicators.isError).toBe(true);
+    expect(indicators.text).toMatch(/code/);
+    expect((await call(c, "list_banks", { query: "itau" })).isError).toBe(true);
+  });
+
+  it("marks every tool read-only and only get_indicators as open-world", async () => {
+    const c = await connect();
+    const { tools } = await c.listTools();
+    for (const tool of tools) {
+      expect(tool.annotations?.readOnlyHint).toBe(true);
+      expect(tool.annotations?.openWorldHint).toBe(tool.name === "get_indicators");
+    }
+  });
+
+  it("gives clients instructions", async () => {
+    const c = await connect();
+    expect(c.getInstructions()).toContain("America/Santiago");
+  });
+
+  it("get_indicators returns the values that answered and an error per failed code", async () => {
+    const fetch = vi.fn(async (url: string | URL | Request) =>
+      String(url).includes("/uf/")
+        ? new Response(
+            JSON.stringify({
+              nombre: "Unidad de fomento (UF)",
+              serie: [{ fecha: "2026-12-05T03:00:00.000Z", valor: 39650.1 }],
+            }),
+          )
+        : new Response(JSON.stringify({ nombre: "Dólar observado", serie: [] })),
+    );
+    const c = await connect({ fetch });
+    const result = await callJson(c, "get_indicators", {
+      codes: ["uf", "dolar"],
+      date: "2026-12-05",
+    });
+    expect(result.values.uf.value).toBe(39650.1);
+    expect(result.values.dolar).toBeUndefined();
+    expect(result.errors.dolar).toContain("IndicatorError");
+  });
+
+  it("search_communes reports an unknown region", async () => {
+    const c = await connect();
+    const { isError, text } = await call(c, "search_communes", { query: "san", region: "ZZ" });
+    expect(isError).toBe(true);
+    expect(text).toContain("ZZ");
+  });
+
+  it("get_region accepts numbers and roman numerals", async () => {
+    const c = await connect();
+    expect((await callJson(c, "get_region", { region: 16 })).name).toBe("Ñuble");
+    expect((await callJson(c, "get_region", { region: "XVI" })).name).toBe("Ñuble");
+  });
+
+  it("format_date_chile keeps a date-only input on its calendar day", async () => {
+    const c = await connect();
+    const result = await callJson(c, "format_date_chile", { date: "2026-12-04", style: "short" });
+    expect(result).toMatchObject({ isoDate: "2026-12-04", date: "04-12-2026", time: "00:00" });
+  });
+
+  it("validate_rut does not normalize text that is not a RUT", async () => {
+    const c = await connect();
+    expect(await callJson(c, "validate_rut", { rut: "hola" })).toEqual({
+      valid: false,
+      normalized: null,
+      formatted: null,
+    });
   });
 });

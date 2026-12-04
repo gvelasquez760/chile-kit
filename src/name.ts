@@ -69,9 +69,10 @@ function capWord(word: string): string {
  * shapeless registry casing and normalizes fully.
  *
  * Non-name garbage passes through shape-preserved (numbers, symbols keep
- * their position); empty/whitespace input returns `""`.
+ * their position); `null`, `undefined`, empty and whitespace input return `""`.
  */
-export function titleCaseName(raw: string): string {
+export function titleCaseName(raw: string | null | undefined): string {
+  if (!raw) return "";
   const words = raw.trim().split(/\s+/u).filter(Boolean);
   const letters = raw.replace(/\P{L}/gu, "");
   const uniform =

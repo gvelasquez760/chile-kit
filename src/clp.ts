@@ -16,9 +16,10 @@ function group(intDigits: string): string {
  *  up to `maxFrac` decimals (ties round away from zero, like Intl's default
  *  halfExpand), trailing zeros trimmed (Intl's minimumFractionDigits: 0). */
 function esClNumber(value: number, maxFrac: number): string {
-  const sign = value < 0 ? "-" : "";
   const [int = "0", frac = ""] = Math.abs(value).toFixed(maxFrac).split(".");
   const trimmedFrac = frac.replace(/0+$/, "");
+  // A negative value that rounds to zero prints "0", not "-0".
+  const sign = value < 0 && /[1-9]/.test(int + trimmedFrac) ? "-" : "";
   return sign + group(int) + (trimmedFrac ? `,${trimmedFrac}` : "");
 }
 
@@ -28,8 +29,13 @@ function esClNumber(value: number, maxFrac: number): string {
  * Negative amounts keep the es-CL symbol-first order: `-5000` → `"$-5.000"`.
  */
 export function formatCLP(amount: number): string {
-  const sign = amount < 0 ? "-" : "";
-  return `$${sign}${group(Math.round(Math.abs(amount)).toFixed(0))}`;
+  const rounded = Math.round(Math.abs(amount));
+  // A negative amount that rounds to zero prints "$0", not "$-0".
+  const sign = amount < 0 && rounded !== 0 ? "-" : "";
+  // toFixed switches to exponent notation from 1e21 on; BigInt keeps every digit.
+  const digits =
+    Number.isFinite(rounded) && rounded >= 1e21 ? BigInt(rounded).toString() : rounded.toFixed(0);
+  return `$${sign}${group(digits)}`;
 }
 
 /** Format a number with es-CL separators: `1234567` → `"1.234.567"`,

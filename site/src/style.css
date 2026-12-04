@@ -364,6 +364,12 @@ main > p:first-of-type {
   text-align: left;
 }
 
+/* Install commands: one block per package manager so Copy copies one command. */
+.installs pre {
+  margin: 0.4rem 0;
+  padding: 0.55rem 1.1rem;
+}
+
 /* Code */
 pre {
   position: relative;

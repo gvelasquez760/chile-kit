@@ -79,6 +79,23 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
   { id: "savings", label: "Cuenta de ahorro" },
 ];
 
+for (const bank of BANKS) Object.freeze(Object.freeze(bank).brands);
+Object.freeze(BANKS);
+for (const type of ACCOUNT_TYPES) Object.freeze(type);
+Object.freeze(ACCOUNT_TYPES);
+
+/**
+ * Codes of banks merged into another one: Banco Security (049) into Banco BICE
+ * (CMF Resolución Exenta N° 10940, 2025-10-20).
+ */
+const FORMER_CODES: Readonly<Record<string, string>> = { "049": "028" };
+
+/** Names people still use for a bank: merged banks and former names. */
+const FORMER_NAMES: Readonly<Record<string, readonly string[]>> = {
+  "028": ["Banco Security"],
+  "039": ["Itaú Corpbanca", "Corpbanca"],
+};
+
 function fold(value: string): string {
   return value
     .normalize("NFD")
@@ -87,23 +104,35 @@ function fold(value: string): string {
     .replace(/[^a-z0-9]/g, "");
 }
 
-/** Look up a bank by code: `"012"`, `"12"` or `12`. */
+/**
+ * Look up a bank by code: `"012"`, `"12"` or `12`. The code of a merged bank
+ * gives the bank that absorbed it: `"049"` (Banco Security) → Banco BICE.
+ */
 export function getBank(code: string | number | null | undefined): Bank | undefined {
   if (code == null) return undefined;
   const key = String(code).trim().padStart(3, "0");
-  return BANKS.find((bank) => bank.code === key);
+  const current = FORMER_CODES[key] ?? key;
+  return BANKS.find((bank) => bank.code === current);
+}
+
+/** Folded name without a leading "Banco", so "Falabella" matches "Banco Falabella". */
+function nameKey(value: string): string {
+  return fold(value).replace(/^banco/, "");
 }
 
 /**
- * Find a bank by legal name, short name or brand, ignoring case, accents and
- * punctuation: `"bancoestado"`, `"Banco Edwards"` (→ Banco de Chile), `"itau"`.
+ * Find a bank by legal name, short name, brand or former name, ignoring case,
+ * accents, punctuation and a leading "Banco": `"bancoestado"`, `"Falabella"`,
+ * `"Banco Edwards"` (→ Banco de Chile), `"Security"` (→ Banco BICE), `"itau"`.
  */
 export function findBank(name: string | null | undefined): Bank | undefined {
   if (!name) return undefined;
-  const key = fold(name);
+  const key = nameKey(name);
   if (!key) return undefined;
   return BANKS.find((bank) =>
-    [bank.name, bank.shortName, ...bank.brands].some((candidate) => fold(candidate) === key),
+    [bank.name, bank.shortName, ...bank.brands, ...(FORMER_NAMES[bank.code] ?? [])].some(
+      (candidate) => nameKey(candidate) === key,
+    ),
   );
 }
 

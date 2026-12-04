@@ -24,7 +24,7 @@ formatRut("123456785");       // "12.345.678-5"  show this</code></pre>
 <thead><tr><th>Function</th><th>Returns</th><th>Notes</th></tr></thead>
 <tbody>
 <tr><td><code>isValidRut(rut)</code></td><td><code>boolean</code></td><td>Factors 2..7, 10 → K, 11 → 0. Body 1 to 9 digits, not all zeros.</td></tr>
-<tr><td><code>normalizeRut(rut)</code></td><td><code>string | null</code></td><td>Strips dots, dashes and spaces; uppercases K. <code>null</code> when empty.</td></tr>
+<tr><td><code>normalizeRut(rut)</code></td><td><code>string | null</code></td><td>Strips dots, dashes and spaces; uppercases K. <code>null</code> when the input is not RUT-shaped (1 to 9 digits plus a verifier), e.g. <code>"hola"</code>.</td></tr>
 <tr><td><code>formatRut(rut)</code></td><td><code>string</code></td><td><code>XX.XXX.XXX-X</code>. Unparseable input returned as-is; nullish gives <code>""</code>.</td></tr>
 </tbody>
 </table>
