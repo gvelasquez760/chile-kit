@@ -14,7 +14,7 @@
   <h1>chile-kit</h1>
   <p class="lead"><strong>Chilean stuff for AI agents (and humans)</strong>: RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero deps, typed, MCP-ready.</p>
   <p class="badges">
-    <img alt="npm version" src="https://img.shields.io/npm/v/@gvelasquez760/chile-kit?color=0039a6" width="80" height="20">
+    <img alt="npm version" src="https://img.shields.io/npm/v/chile-kit?color=0039a6" width="80" height="20">
     <img alt="CI status" src="https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg" width="90" height="20">
     <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue" width="78" height="20">
     <img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-brightgreen" width="104" height="20">
@@ -33,21 +33,21 @@
 </ul>
 <h2 id="install">Install</h2>
 <div class="installs">
-<pre><code>npm install @gvelasquez760/chile-kit</code></pre>
-<pre><code>pnpm add @gvelasquez760/chile-kit</code></pre>
-<pre><code>yarn add @gvelasquez760/chile-kit</code></pre>
-<pre><code>bun add @gvelasquez760/chile-kit</code></pre>
+<pre><code>npm install chile-kit</code></pre>
+<pre><code>pnpm add chile-kit</code></pre>
+<pre><code>yarn add chile-kit</code></pre>
+<pre><code>bun add chile-kit</code></pre>
 </div>
 <h2>For AI agents</h2>
 <p>Give Claude, Cursor or any MCP client Chilean superpowers with one command. See <a href="/mcp/">MCP server</a>.</p>
-<pre><code>claude mcp add chile-kit -- npx -y @gvelasquez760/chile-kit-mcp</code></pre>
+<pre><code>claude mcp add chile-kit -- npx -y chile-kit-mcp</code></pre>
 <p>Agents reading docs can start at <a href="/llms.txt">llms.txt</a>.</p>
 <h2>Quick start</h2>
-<pre><code>import { isValidRut, formatRut } from "@gvelasquez760/chile-kit/rut";
-import { formatCLP } from "@gvelasquez760/chile-kit/clp";
-import { splitGross } from "@gvelasquez760/chile-kit/iva";
-import { findCommune } from "@gvelasquez760/chile-kit/regions";
-import { formatChileDateTime } from "@gvelasquez760/chile-kit/date";
+<pre><code>import { isValidRut, formatRut } from "chile-kit/rut";
+import { formatCLP } from "chile-kit/clp";
+import { splitGross } from "chile-kit/iva";
+import { findCommune } from "chile-kit/regions";
+import { formatChileDateTime } from "chile-kit/date";
 
 isValidRut("12.345.678-5");          // true
 formatRut("123456785");              // "12.345.678-5"

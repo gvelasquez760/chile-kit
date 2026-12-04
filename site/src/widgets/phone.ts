@@ -1,8 +1,4 @@
-import {
-  formatChileanPhone,
-  isValidChileanMobile,
-  normalizeChileanPhone,
-} from "@gvelasquez760/chile-kit/phone";
+import { formatChileanPhone, isValidChileanMobile, normalizeChileanPhone } from "chile-kit/phone";
 import { inputWidget, show } from "./ui";
 
 export default function phone(root: HTMLElement): void {

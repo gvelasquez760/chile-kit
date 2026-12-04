@@ -3,7 +3,7 @@ import {
   formatChileDateTime,
   formatChileTime,
   toChileISODate,
-} from "@gvelasquez760/chile-kit/date";
+} from "chile-kit/date";
 import { inputWidget, show } from "./ui";
 
 export default function date(root: HTMLElement): void {

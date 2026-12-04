@@ -1,4 +1,4 @@
-import { formatRut, isValidRut, normalizeRut } from "@gvelasquez760/chile-kit/rut";
+import { formatRut, isValidRut, normalizeRut } from "chile-kit/rut";
 import { inputWidget, show } from "./ui";
 
 export default function rut(root: HTMLElement): void {

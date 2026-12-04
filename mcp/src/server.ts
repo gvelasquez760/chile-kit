@@ -5,6 +5,8 @@
 // before they reach chile-kit; invalid business input (a bad RUT, an unknown
 // commune) is a normal result, not an error, so the agent can act on it.
 
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   ACCOUNT_TYPES,
   BANKS,
@@ -36,9 +38,7 @@ import {
   searchCommunes,
   splitGross,
   toChileISODate,
-} from "@gvelasquez760/chile-kit";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+} from "chile-kit";
 import { z } from "zod";
 import pkg from "../package.json" with { type: "json" };
 

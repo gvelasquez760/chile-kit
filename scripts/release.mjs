@@ -5,13 +5,18 @@
 //   node scripts/release.mjs pack             pack both packages and check the tarballs (CI runs this)
 //   node scripts/release.mjs publish          pack both packages, publish to npm and GitHub Packages, then the
 //                                             MCP Registry and JSR
+//
+// npm names are unscoped (chile-kit, chile-kit-mcp). GitHub Packages only hosts scoped packages, so it
+// gets mirrors named @gvelasquez760/chile-kit and @gvelasquez760/chile-kit-mcp: the same files with the
+// scope added to the name (the mirrored MCP server still depends on chile-kit from npm).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 const MANIFESTS = ["package.json", "mcp/package.json", "jsr.json", "mcp/server.json"];
 const PACKAGES = [".", "mcp"]; // core first: the MCP server depends on it
+const MIRROR_SCOPE = "@gvelasquez760";
 
 // shell on Windows only, where pnpm and npm are .cmd shims (releases run on Linux).
 const run = (command, args, env = {}, cwd = ".") =>
@@ -48,10 +53,25 @@ function pack() {
       cwd: out,
     },
   );
-  const range = JSON.parse(mcpManifest).dependencies["@gvelasquez760/chile-kit"];
+  const range = JSON.parse(mcpManifest).dependencies["chile-kit"];
   if (!/^\^\d/.test(range)) throw new Error(`MCP tarball depends on chile-kit "${range}"`);
   console.log(`Packed ${tarballs.join(" and ")}; MCP depends on chile-kit ${range}`);
   return tarballs;
+}
+
+/** Copy of `tarball` with the GitHub Packages scope added to its name. */
+function mirror(tarball) {
+  const dir = mkdtempSync(join(tmpdir(), "chile-kit-mirror-"));
+  // Relative paths only: GNU tar reads "C:" in a Windows path as a remote host.
+  const source = join("..", basename(dirname(tarball)), basename(tarball));
+  execFileSync("tar", ["-xzf", source], { cwd: dir });
+  const manifestPath = join(dir, "package", "package.json");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  manifest.name = `${MIRROR_SCOPE}/${manifest.name}`;
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  execFileSync("tar", ["-czf", "mirror.tgz", "package"], { cwd: dir });
+  console.log(`Mirror ${manifest.name}@${manifest.version} for GitHub Packages`);
+  return join(dir, "mirror.tgz");
 }
 
 function publish() {
@@ -61,10 +81,10 @@ function publish() {
   for (const tarball of tarballs)
     run("npm", ["publish", tarball, "--access", "public", "--provenance"]);
 
-  // GitHub Packages, with the workflow's GITHUB_TOKEN.
+  // GitHub Packages, with the workflow's GITHUB_TOKEN: scoped mirrors of the same files.
   const github = { "npm_config_//npm.pkg.github.com/:_authToken": process.env.GITHUB_TOKEN ?? "" };
   for (const tarball of tarballs) {
-    run("npm", ["publish", tarball, "--registry", "https://npm.pkg.github.com"], github);
+    run("npm", ["publish", mirror(tarball), "--registry", "https://npm.pkg.github.com"], github);
   }
 
   // MCP Registry (GitHub OIDC): mcp/server.json. The registry checks that the npm version exists,
@@ -87,6 +107,7 @@ function publish() {
 
 const [command, version] = process.argv.slice(2);
 if (command === "version") setVersion(version);
-else if (command === "pack") pack();
+else if (command === "pack")
+  pack().map(mirror); // CI also checks that the mirrors build
 else if (command === "publish") publish();
 else throw new Error("Usage: node scripts/release.mjs version <x.y.z> | pack | publish");

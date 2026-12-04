@@ -1,4 +1,4 @@
-import { titleCaseName } from "@gvelasquez760/chile-kit/name";
+import { titleCaseName } from "chile-kit/name";
 import { inputWidget, show } from "./ui";
 
 export default function name(root: HTMLElement): void {

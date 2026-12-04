@@ -1,5 +1,5 @@
 {
-  "name": "@gvelasquez760/chile-kit",
+  "name": "chile-kit",
   "version": "1.0.0",
   "description": "Chilean stuff for AI agents (and humans): RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero deps, typed, MCP-ready.",
   "type": "module",

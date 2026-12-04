@@ -1,5 +1,5 @@
-import { formatCLP } from "@gvelasquez760/chile-kit/clp";
-import { grossFromNet, ivaFromNet, splitGross } from "@gvelasquez760/chile-kit/iva";
+import { formatCLP } from "chile-kit/clp";
+import { grossFromNet, ivaFromNet, splitGross } from "chile-kit/iva";
 import { inputWidget, show } from "./ui";
 
 export default function iva(root: HTMLElement): void {

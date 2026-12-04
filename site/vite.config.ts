@@ -86,7 +86,7 @@ function footer(): string {
         <p><strong>chile-kit is free and MIT-licensed.</strong> If it saves you time, you can support its maintenance.</p>
         <a class="kofi" href="${KOFI}">${CUP}<span>Support on Ko-fi</span></a>
       </div>
-      <p>MIT © Gary Velásquez · <a href="${REPO}">Source</a> · <a href="https://www.npmjs.com/package/@gvelasquez760/chile-kit">npm</a> · <a href="${BASE}llms.txt">llms.txt</a> · <a href="${BASE}llms-full.txt">llms-full.txt</a></p>
+      <p>MIT © Gary Velásquez · <a href="${REPO}">Source</a> · <a href="https://www.npmjs.com/package/chile-kit">npm</a> · <a href="${BASE}llms.txt">llms.txt</a> · <a href="${BASE}llms-full.txt">llms-full.txt</a></p>
       <p>Regions data builds on <a href="https://github.com/juanbrujo/chile-regiones-comunas">juanbrujo/chile-regiones-comunas</a> (MIT) and its <a href="https://gist.github.com/juanbrujo/0fd2f4d126b3ce5a95a7dd1f28b3d8dd">community gist</a>; codes verified against Decreto 1115 (2018).</p>
     </footer>`;
 }

@@ -1,4 +1,4 @@
-import { ACCOUNT_TYPES, BANKS } from "@gvelasquez760/chile-kit/banks";
+import { ACCOUNT_TYPES, BANKS } from "chile-kit/banks";
 
 export default function banks(root: HTMLElement): void {
   const table = document.createElement("table");

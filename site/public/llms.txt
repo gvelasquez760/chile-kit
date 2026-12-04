@@ -1,10 +1,10 @@
 # chile-kit
 
-> Chilean stuff for AI agents (and humans): RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero-dependency TypeScript package `@gvelasquez760/chile-kit` (ESM, Node >= 22.12, browsers, Edge) plus an MCP server `@gvelasquez760/chile-kit-mcp`.
+> Chilean stuff for AI agents (and humans): RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero-dependency TypeScript package `chile-kit` (ESM, Node >= 22.12, browsers, Edge) plus an MCP server `chile-kit-mcp`.
 
-Install: `npm install @gvelasquez760/chile-kit`. Every module is a subpath export (`@gvelasquez760/chile-kit/rut`, `/clp`, …) and also re-exported from the package root. All functions are pure and synchronous except `/indicators`. Formatters accept `null`/`undefined` and never throw on bad display input.
+Install: `npm install chile-kit`. Every module is a subpath export (`chile-kit/rut`, `/clp`, …) and also re-exported from the package root. All functions are pure and synchronous except `/indicators`. Formatters accept `null`/`undefined` and never throw on bad display input.
 
-MCP server for agents: `npx -y @gvelasquez760/chile-kit-mcp` (stdio). Claude Code: `claude mcp add chile-kit -- npx -y @gvelasquez760/chile-kit-mcp`. Tools (each with an output schema): validate_rut, format_rut, rut_check_digit, format_clp, normalize_phone, whatsapp_link, search_communes, get_region, list_banks, iva_from_net, iva_from_gross, get_indicators, format_date_chile. get_indicators returns `{ values, errors? }` and falls back to the official CMF API when the server has `CMF_API_KEY`; search_communes returns `{ communes }`. On native Windows use `cmd /c npx -y @gvelasquez760/chile-kit-mcp`.
+MCP server for agents: `npx -y chile-kit-mcp` (stdio). Claude Code: `claude mcp add chile-kit -- npx -y chile-kit-mcp`. Tools (each with an output schema): validate_rut, format_rut, rut_check_digit, format_clp, normalize_phone, whatsapp_link, search_communes, get_region, list_banks, iva_from_net, iva_from_gross, get_indicators, format_date_chile. get_indicators returns `{ values, errors? }` and falls back to the official CMF API when the server has `CMF_API_KEY`; search_communes returns `{ communes }`. On native Windows use `cmd /c npx -y chile-kit-mcp`.
 
 ## API
 

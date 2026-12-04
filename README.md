@@ -6,11 +6,11 @@
 
 **Chilean stuff for AI agents (and humans): RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero deps, typed, MCP-ready.**
 
-[![npm version](https://img.shields.io/npm/v/@gvelasquez760/chile-kit)](https://www.npmjs.com/package/@gvelasquez760/chile-kit)
+[![npm version](https://img.shields.io/npm/v/chile-kit)](https://www.npmjs.com/package/chile-kit)
 [![CI](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
 [![coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE)
-[![bundle size](https://img.shields.io/bundlejs/size/@gvelasquez760/chile-kit)](https://bundlejs.com/?q=@gvelasquez760/chile-kit)
+[![bundle size](https://img.shields.io/bundlejs/size/chile-kit)](https://bundlejs.com/?q=chile-kit)
 [![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/gvelasquez760/chile-kit/blob/main/package.json)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/gvelasquez760/chile-kit/badge)](https://scorecard.dev/viewer/?uri=github.com/gvelasquez760/chile-kit)
 
@@ -27,25 +27,27 @@
 ## Install
 
 ```sh
-npm install @gvelasquez760/chile-kit
-pnpm add @gvelasquez760/chile-kit
-yarn add @gvelasquez760/chile-kit
-bun add @gvelasquez760/chile-kit
+npm install chile-kit
+pnpm add chile-kit
+yarn add chile-kit
+bun add chile-kit
 ```
+
+Also on [JSR](https://jsr.io/@gvelasquez760/chile-kit) as `@gvelasquez760/chile-kit`, and mirrored on GitHub Packages as `@gvelasquez760/chile-kit` and `@gvelasquez760/chile-kit-mcp`. Until 1.0.2 the npm packages were `@gvelasquez760/chile-kit` and `@gvelasquez760/chile-kit-mcp`; those names are deprecated and point here, so switch the import paths when you upgrade.
 
 ESM only. Node 22.12 or newer, modern browsers, Next.js (Server and Client Components, Route Handlers, proxy, Edge), Deno and Bun. No Node-only APIs. CommonJS code can `require()` it on Node 22.12+ (no top-level await); in TypeScript use `module: "nodenext"`.
 
 ## For AI agents (MCP)
 
-[`@gvelasquez760/chile-kit-mcp`](https://github.com/gvelasquez760/chile-kit/tree/main/mcp) is a stdio MCP server with 13 tools: `validate_rut`, `format_rut`, `rut_check_digit`, `format_clp`, `normalize_phone`, `whatsapp_link`, `search_communes`, `get_region`, `list_banks`, `iva_from_net`, `iva_from_gross`, `get_indicators` (live) and `format_date_chile`. Every tool declares an output schema and returns structured content.
+[`chile-kit-mcp`](https://github.com/gvelasquez760/chile-kit/tree/main/mcp) is a stdio MCP server with 13 tools: `validate_rut`, `format_rut`, `rut_check_digit`, `format_clp`, `normalize_phone`, `whatsapp_link`, `search_communes`, `get_region`, `list_banks`, `iva_from_net`, `iva_from_gross`, `get_indicators` (live) and `format_date_chile`. Every tool declares an output schema and returns structured content.
 
 **Claude Code**
 
 ```sh
-claude mcp add chile-kit -- npx -y @gvelasquez760/chile-kit-mcp
+claude mcp add chile-kit -- npx -y chile-kit-mcp
 ```
 
-On native Windows, wrap `npx` in `cmd /c`: `claude mcp add chile-kit -- cmd /c npx -y @gvelasquez760/chile-kit-mcp` (and `"command": "cmd", "args": ["/c", "npx", "-y", "@gvelasquez760/chile-kit-mcp"]` in the JSON configs below).
+On native Windows, wrap `npx` in `cmd /c`: `claude mcp add chile-kit -- cmd /c npx -y chile-kit-mcp` (and `"command": "cmd", "args": ["/c", "npx", "-y", "chile-kit-mcp"]` in the JSON configs below).
 
 **Claude Desktop** (`claude_desktop_config.json`) and **Cursor** (`.cursor/mcp.json`)
 
@@ -54,7 +56,7 @@ On native Windows, wrap `npx` in `cmd /c`: `claude mcp add chile-kit -- cmd /c n
   "mcpServers": {
     "chile-kit": {
       "command": "npx",
-      "args": ["-y", "@gvelasquez760/chile-kit-mcp"]
+      "args": ["-y", "chile-kit-mcp"]
     }
   }
 }
@@ -68,7 +70,7 @@ On native Windows, wrap `npx` in `cmd /c`: `claude mcp add chile-kit -- cmd /c n
     "chile-kit": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@gvelasquez760/chile-kit-mcp"]
+      "args": ["-y", "chile-kit-mcp"]
     }
   }
 }
@@ -93,11 +95,11 @@ Documentación y playground: <https://gvelasquez760.github.io/chile-kit/>
 ## Quick start
 
 ```ts
-import { formatRut, isValidRut } from "@gvelasquez760/chile-kit/rut";
-import { formatCLP } from "@gvelasquez760/chile-kit/clp";
-import { splitGross } from "@gvelasquez760/chile-kit/iva";
-import { findCommune } from "@gvelasquez760/chile-kit/regions";
-import { formatChileDateTime } from "@gvelasquez760/chile-kit/date";
+import { formatRut, isValidRut } from "chile-kit/rut";
+import { formatCLP } from "chile-kit/clp";
+import { splitGross } from "chile-kit/iva";
+import { findCommune } from "chile-kit/regions";
+import { formatChileDateTime } from "chile-kit/date";
 
 isValidRut("12.345.678-5"); // true
 formatRut("123456785"); // "12.345.678-5"
@@ -107,7 +109,7 @@ findCommune("nunoa")?.code; // "13120"
 formatChileDateTime(new Date()); // "04-12-2026 14:05", Santiago time on any server
 ```
 
-Everything is also exported from the package root (`import { formatRut } from "@gvelasquez760/chile-kit"`); with `sideEffects: false`, bundlers keep only what you use (importing `formatRut` from the root adds about 270 bytes).
+Everything is also exported from the package root (`import { formatRut } from "chile-kit"`); with `sideEffects: false`, bundlers keep only what you use (importing `formatRut` from the root adds about 270 bytes).
 
 ## Modules
 
@@ -128,13 +130,7 @@ Everything is also exported from the package root (`import { formatRut } from "@
 <summary><strong><code>/rut</code></strong>: Validate, normalize and format RUTs</summary>
 
 ```ts
-import {
-  formatRut,
-  formatRutInput,
-  isValidRut,
-  normalizeRut,
-  rutCheckDigit,
-} from "@gvelasquez760/chile-kit/rut";
+import { formatRut, formatRutInput, isValidRut, normalizeRut, rutCheckDigit } from "chile-kit/rut";
 
 isValidRut("12.345.678-5"); // true
 isValidRut("10.000.013-k"); // true (K verifier, any case)
@@ -157,7 +153,7 @@ Syntactic check only (factors 2..7, 10 → K, 11 → 0; body of 1 to 9 digits, n
 
 ```tsx
 "use client";
-import { formatRutInput, isValidRut } from "@gvelasquez760/chile-kit/rut";
+import { formatRutInput, isValidRut } from "chile-kit/rut";
 import { useState } from "react";
 
 /** Index in `formatted` right after its `count`-th digit or K. */
@@ -201,7 +197,7 @@ export function RutInput() {
 <summary><strong><code>/clp</code></strong>: Format pesos and numbers</summary>
 
 ```ts
-import { fmtClp, fmtNumber, formatCLP, formatNumber } from "@gvelasquez760/chile-kit/clp";
+import { fmtClp, fmtNumber, formatCLP, formatNumber } from "chile-kit/clp";
 
 formatCLP(1234567); // "$1.234.567"
 formatCLP(1999.6); // "$2.000"   CLP has no cents
@@ -220,13 +216,7 @@ Deliberately not built on `Intl.NumberFormat`: its output depends on the runtime
 <summary><strong><code>/iva</code></strong>: IVA from net or gross, invoice totals</summary>
 
 ```ts
-import {
-  grossFromNet,
-  invoiceTotals,
-  ivaFromNet,
-  netFromGross,
-  splitGross,
-} from "@gvelasquez760/chile-kit/iva";
+import { grossFromNet, invoiceTotals, ivaFromNet, netFromGross, splitGross } from "chile-kit/iva";
 
 ivaFromNet(10000); // 1900
 grossFromNet(10000); // 11900
@@ -250,11 +240,7 @@ Rules: amounts are whole pesos; rounding is half up (half away from zero for cre
 <summary><strong><code>/phone</code></strong>: Chilean mobile numbers</summary>
 
 ```ts
-import {
-  formatChileanPhone,
-  isValidChileanMobile,
-  normalizeChileanPhone,
-} from "@gvelasquez760/chile-kit/phone";
+import { formatChileanPhone, isValidChileanMobile, normalizeChileanPhone } from "chile-kit/phone";
 
 normalizeChileanPhone("9 1234 5678"); // "+56912345678" (E.164, store this)
 normalizeChileanPhone("(+56) 9-1234-5678"); // "+56912345678"
@@ -270,7 +256,7 @@ isValidChileanMobile("912345678"); // true
 <summary><strong><code>/wa</code></strong>: WhatsApp links</summary>
 
 ```ts
-import { buildWaLink } from "@gvelasquez760/chile-kit/wa";
+import { buildWaLink } from "chile-kit/wa";
 
 buildWaLink("+56 9 1234 5678"); // "https://wa.me/56912345678"
 buildWaLink("912345678", "Hola, ¿sigue disponible?");
@@ -286,7 +272,7 @@ buildWaLink("sin número"); // null: render no button instead of a broken link
 <summary><strong><code>/name</code></strong>: Person names</summary>
 
 ```ts
-import { titleCaseName } from "@gvelasquez760/chile-kit/name";
+import { titleCaseName } from "chile-kit/name";
 
 titleCaseName("MARÍA DE LOS ÁNGELES PÉREZ"); // "María de los Ángeles Pérez"
 titleCaseName("bernardo o'higgins"); // "Bernardo O'Higgins"
@@ -306,7 +292,7 @@ import {
   formatChileDateTime,
   formatChileTime,
   toChileISODate,
-} from "@gvelasquez760/chile-kit/date";
+} from "chile-kit/date";
 
 const at = "2026-12-05T02:30:00Z"; // 23:30 on Dec 4 in Santiago
 formatChileDate(at); // "04-12-2026"
@@ -338,7 +324,7 @@ import {
   getProvincesByRegion,
   getRegion,
   searchCommunes,
-} from "@gvelasquez760/chile-kit/regions";
+} from "chile-kit/regions";
 
 REGIONS.length; // 16, north to south
 getRegion("RM"); // { id: "RM", code: "13", iso: "CL-RM", name: "Metropolitana de Santiago", abbreviation: "RM", romanNumber: "RM" }
@@ -362,7 +348,7 @@ Region `id` is the ISO 3166-2 suffix (`RM`, `NB`), `code` the official CUT. `rom
 <summary><strong><code>/banks</code></strong>: Banks and account types</summary>
 
 ```ts
-import { ACCOUNT_TYPES, BANKS, findBank, getBank } from "@gvelasquez760/chile-kit/banks";
+import { ACCOUNT_TYPES, BANKS, findBank, getBank } from "chile-kit/banks";
 
 getBank("012")?.shortName; // "BancoEstado"
 getBank(1)?.name; // "Banco de Chile"
@@ -392,7 +378,7 @@ import {
   getIndicator,
   getIndicators,
   IndicatorError,
-} from "@gvelasquez760/chile-kit/indicators";
+} from "chile-kit/indicators";
 
 const uf = await getIndicator("uf");
 // { code: "uf", name: "Unidad de fomento (UF)", value: 39643.59, date: "2026-12-04" }
@@ -425,8 +411,8 @@ Pure ESM with subpath exports and types that resolve under `moduleResolution: "b
 
 ```tsx
 // app/page.tsx (Server Component). Works with cacheComponents: true, the create-next-app default.
-import { formatCLP } from "@gvelasquez760/chile-kit/clp";
-import { getIndicator } from "@gvelasquez760/chile-kit/indicators";
+import { formatCLP } from "chile-kit/clp";
+import { getIndicator } from "chile-kit/indicators";
 import { cacheLife } from "next/cache";
 
 async function Uf() {
@@ -450,7 +436,7 @@ A cached component is rendered at build time, so `next build` calls mindicador.c
 ```tsx
 "use client";
 // Same string on the UTC server and in the browser in Chile: no hydration mismatch.
-import { formatChileDateTime } from "@gvelasquez760/chile-kit/date";
+import { formatChileDateTime } from "chile-kit/date";
 
 export function OrderDate({ at }: { at: string }) {
   return <time dateTime={at}>{formatChileDateTime(at, "long")}</time>;
@@ -489,7 +475,7 @@ chile-kit is maintained by one person, [Gary Velásquez](https://github.com/gvel
 - **Support.** The latest 1.x minor gets fixes; there is no LTS branch. Breaking changes only come with a new major and are announced in the release notes.
 - **Response time.** Issues and pull requests get a first answer within a week, usually sooner. Security reports follow [SECURITY.md](https://github.com/gvelasquez760/chile-kit/blob/main/SECURITY.md): an acknowledgement within 7 days.
 - **Releases.** Every release is built and published by GitHub Actions from `main` with [semantic-release](https://github.com/semantic-release/semantic-release), never from a laptop. npm packages carry [provenance](https://docs.npmjs.com/generating-provenance-statements) that links each tarball to the commit and workflow run that built it: check it with `npm audit signatures` or on the npm page.
-- **Supply chain.** No runtime dependencies in `@gvelasquez760/chile-kit`; Dependabot keeps the toolchain and Actions current, and the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/gvelasquez760/chile-kit) is public.
+- **Supply chain.** No runtime dependencies in `chile-kit`; Dependabot keeps the toolchain and Actions current, and the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/gvelasquez760/chile-kit) is public.
 
 ## Contributing
 

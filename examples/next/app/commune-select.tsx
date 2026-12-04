@@ -1,7 +1,7 @@
 "use client";
 
 // Only this client component pulls the regions dataset into the browser bundle.
-import { getCommunesByRegion, REGIONS } from "@gvelasquez760/chile-kit/regions";
+import { getCommunesByRegion, REGIONS } from "chile-kit/regions";
 import { useState } from "react";
 
 export function CommuneSelect() {

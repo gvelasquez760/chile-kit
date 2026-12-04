@@ -6,7 +6,7 @@
 
 **MCP server with Chilean stuff for AI agents: validate RUT, format CLP, IVA, regions and communes, banks, live UF/UTM/dólar and Santiago dates.**
 
-[![npm version](https://img.shields.io/npm/v/@gvelasquez760/chile-kit-mcp)](https://www.npmjs.com/package/@gvelasquez760/chile-kit-mcp)
+[![npm version](https://img.shields.io/npm/v/chile-kit-mcp)](https://www.npmjs.com/package/chile-kit-mcp)
 [![CI](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
 [![coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE)
@@ -22,10 +22,10 @@ A stdio [Model Context Protocol](https://modelcontextprotocol.io) server built o
 **Claude Code**
 
 ```sh
-claude mcp add chile-kit -- npx -y @gvelasquez760/chile-kit-mcp
+claude mcp add chile-kit -- npx -y chile-kit-mcp
 ```
 
-On native Windows, wrap `npx` in `cmd /c`: `claude mcp add chile-kit -- cmd /c npx -y @gvelasquez760/chile-kit-mcp`, and in JSON configs use `"command": "cmd", "args": ["/c", "npx", "-y", "@gvelasquez760/chile-kit-mcp"]`.
+On native Windows, wrap `npx` in `cmd /c`: `claude mcp add chile-kit -- cmd /c npx -y chile-kit-mcp`, and in JSON configs use `"command": "cmd", "args": ["/c", "npx", "-y", "chile-kit-mcp"]`.
 
 **Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`.cursor/mcp.json` or `~/.cursor/mcp.json`) and most other MCP clients
 
@@ -34,7 +34,7 @@ On native Windows, wrap `npx` in `cmd /c`: `claude mcp add chile-kit -- cmd /c n
   "mcpServers": {
     "chile-kit": {
       "command": "npx",
-      "args": ["-y", "@gvelasquez760/chile-kit-mcp"]
+      "args": ["-y", "chile-kit-mcp"]
     }
   }
 }
@@ -48,7 +48,7 @@ On native Windows, wrap `npx` in `cmd /c`: `claude mcp add chile-kit -- cmd /c n
     "chile-kit": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@gvelasquez760/chile-kit-mcp"]
+      "args": ["-y", "chile-kit-mcp"]
     }
   }
 }
@@ -85,7 +85,7 @@ Inputs are validated with zod and unknown arguments are rejected. Every tool dec
   "mcpServers": {
     "chile-kit": {
       "command": "npx",
-      "args": ["-y", "@gvelasquez760/chile-kit-mcp"],
+      "args": ["-y", "chile-kit-mcp"],
       "env": { "CMF_API_KEY": "your-key" }
     }
   }
@@ -97,7 +97,7 @@ The key is only read from the environment; it is never logged or stored.
 ## Use it as a library
 
 ```ts
-import { createServer } from "@gvelasquez760/chile-kit-mcp";
+import { createServer } from "chile-kit-mcp";
 
 const server = createServer(); // an McpServer: connect it to any transport
 ```

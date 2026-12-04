@@ -1,6 +1,6 @@
-// @gvelasquez760/chile-kit — Chilean formatting, validation and reference data.
+// chile-kit — Chilean formatting, validation and reference data.
 // Root barrel; every module is also its own subpath export
-// ("@gvelasquez760/chile-kit/rut", "/clp", "/regions", …).
+// ("chile-kit/rut", "/clp", "/regions", …).
 
 export type { AccountType, AccountTypeId, Bank, BankLookupOptions } from "./banks.js";
 export { ACCOUNT_TYPES, BANKS, findBank, getAccountType, getBank } from "./banks.js";

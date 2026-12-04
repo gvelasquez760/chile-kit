@@ -12,7 +12,7 @@
 <h1>RUT</h1>
 <p>Validate a Chilean RUT with the modulo-11 verifier digit (dígito verificador), store it in a canonical form and show it formatted. Syntactic check only: no SII lookup.</p>
 <div data-widget="rut"></div>
-<pre><code>import { formatRut, formatRutInput, isValidRut, normalizeRut, rutCheckDigit } from "@gvelasquez760/chile-kit/rut";
+<pre><code>import { formatRut, formatRutInput, isValidRut, normalizeRut, rutCheckDigit } from "chile-kit/rut";
 
 isValidRut("12.345.678-5");   // true
 isValidRut("12345678-K");     // false: wrong verifier
@@ -25,7 +25,7 @@ isValidRut("1-9", { minBody: 1_000_000 }); // false: too short for a person</cod
 <p><code>formatRutInput</code> is for a controlled input's <code>onChange</code>: it keeps digits and a final K, adds dots and the dash as the value grows (no dash before the second character) and caps the value at 9 digits plus the verifier. The last character is always treated as the verifier, so validate on blur or submit.</p>
 <div data-widget="rut-input"></div>
 <pre><code>"use client";
-import { formatRutInput, isValidRut } from "@gvelasquez760/chile-kit/rut";
+import { formatRutInput, isValidRut } from "chile-kit/rut";
 import { useState } from "react";
 
 /** Index in `formatted` right after its `count`-th digit or K. */

@@ -12,7 +12,7 @@
 <h1>UF, UTM, dólar and euro</h1>
 <p>Live values from <a href="https://mindicador.cl">mindicador.cl</a> (Banco Central and SII data) or the official <a href="https://api.cmfchile.cl">CMF API</a>, through the global <code>fetch</code>, with a pluggable cache (default: one hour in memory), an optional fallback source and typed errors.</p>
 <div data-widget="indicators"></div>
-<pre><code>import { getIndicator, getIndicators, IndicatorError } from "@gvelasquez760/chile-kit/indicators";
+<pre><code>import { getIndicator, getIndicators, IndicatorError } from "chile-kit/indicators";
 
 const uf = await getIndicator("uf");                      // { code: "uf", value: 39643.59, date: "2026-12-04", … }
 const usd = await getIndicator("dolar", { date: "2026-12-01" });
@@ -25,7 +25,7 @@ try {
 }</code></pre>
 <h2>Sources and fallback</h2>
 <p><strong>mindicador.cl</strong> is free and community-run, with no SLA: fine for dashboards and side projects. When a wrong or missing value costs money (invoices, quotes, payments), use the official <strong>CMF API</strong> as the primary source or as a fallback. Its key is free at <a href="https://api.cmfchile.cl">api.cmfchile.cl</a>; keep it in an environment variable. chile-kit never stores it and masks it in error messages.</p>
-<pre><code>import { cmfSource, getIndicator, mindicadorSource } from "@gvelasquez760/chile-kit/indicators";
+<pre><code>import { cmfSource, getIndicator, mindicadorSource } from "chile-kit/indicators";
 
 const cmf = cmfSource({ apiKey: process.env.CMF_API_KEY ?? "" });
 

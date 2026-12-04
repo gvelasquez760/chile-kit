@@ -1,4 +1,4 @@
-import { fmtClp, formatCLP, formatNumber } from "@gvelasquez760/chile-kit/clp";
+import { fmtClp, formatCLP, formatNumber } from "chile-kit/clp";
 import { inputWidget, show } from "./ui";
 
 export default function clp(root: HTMLElement): void {

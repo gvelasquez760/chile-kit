@@ -1,6 +1,6 @@
-import { mindicadorSource } from "@gvelasquez760/chile-kit";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { mindicadorSource } from "chile-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createServer, type ServerOptions } from "./server.js";
 

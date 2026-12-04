@@ -1,6 +1,6 @@
 "use client";
 
-import { formatRutInput, isValidRut } from "@gvelasquez760/chile-kit/rut";
+import { formatRutInput, isValidRut } from "chile-kit/rut";
 import { useState } from "react";
 
 /** Index in `formatted` right after its `count`-th digit or K. */

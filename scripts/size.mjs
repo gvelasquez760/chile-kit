@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 // Size and isolation check for every subpath export (run `pnpm build` first; CI runs it in verify).
 //
-// For each subpath, bundles `import * from "@gvelasquez760/chile-kit/<subpath>"` the way an app
+// For each subpath, bundles `import * from "chile-kit/<subpath>"` the way an app
 // would (minified, tree-shaken, resolved through package.json "exports") and checks:
 //   1. the gzip size stays under its budget;
 //   2. it only pulls the modules it should: pure utilities never include the regions/banks data

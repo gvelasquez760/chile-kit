@@ -2,10 +2,10 @@
 
 ## Supported versions
 
-| Package                            | Supported |
-| ---------------------------------- | --------- |
-| `@gvelasquez760/chile-kit` 1.x     | Yes       |
-| `@gvelasquez760/chile-kit-mcp` 1.x | Yes       |
+| Package             | Supported |
+| ------------------- | --------- |
+| `chile-kit` 1.x     | Yes       |
+| `chile-kit-mcp` 1.x | Yes       |
 
 ## Reporting a vulnerability
 

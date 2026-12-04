@@ -1,4 +1,4 @@
-import { formatRutInput, isValidRut } from "@gvelasquez760/chile-kit/rut";
+import { formatRutInput, isValidRut } from "chile-kit/rut";
 import { inputWidget, show } from "./ui";
 
 /** Index in `formatted` right after its `count`-th digit or K. */

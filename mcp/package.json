@@ -1,5 +1,5 @@
 {
-  "name": "@gvelasquez760/chile-kit-mcp",
+  "name": "chile-kit-mcp",
   "version": "1.0.0",
   "mcpName": "io.github.gvelasquez760/chile-kit",
   "description": "MCP server with Chilean stuff for AI agents: validate RUT, format CLP, IVA, regions and communes, banks, live UF/UTM/dólar and Santiago dates. Built on chile-kit.",
@@ -71,7 +71,7 @@
     "test": "vitest run --coverage"
   },
   "dependencies": {
-    "@gvelasquez760/chile-kit": "workspace:^",
+    "chile-kit": "workspace:^",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
   },
