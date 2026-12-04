@@ -2,18 +2,25 @@
 // Both packages always share one version.
 //
 //   node scripts/release.mjs version <x.y.z>  write the version into every manifest
+//   node scripts/release.mjs pack             pack both packages and check the tarballs (CI runs this)
 //   node scripts/release.mjs publish          pack both packages, publish to npm and GitHub Packages, then the
 //                                             MCP Registry and JSR
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 const MANIFESTS = ["package.json", "mcp/package.json", "jsr.json", "mcp/server.json"];
 const PACKAGES = [".", "mcp"]; // core first: the MCP server depends on it
 
+// shell on Windows only, where pnpm and npm are .cmd shims (releases run on Linux).
 const run = (command, args, env = {}, cwd = ".") =>
-  execFileSync(command, args, { stdio: "inherit", env: { ...process.env, ...env }, cwd });
+  execFileSync(command, args, {
+    stdio: "inherit",
+    env: { ...process.env, ...env },
+    cwd,
+    shell: process.platform === "win32",
+  });
 
 function setVersion(version) {
   if (!/^\d+\.\d+\.\d+/.test(version)) throw new Error(`Invalid version: ${version}`);
@@ -23,14 +30,32 @@ function setVersion(version) {
   }
 }
 
-function publish() {
+/** Pack both packages (prepack builds them) and check what a consumer would install. */
+function pack() {
   const out = mkdtempSync(join(tmpdir(), "chile-kit-release-"));
-  // pnpm pack builds (prepack) and turns `workspace:^` into a real range.
-  for (const dir of PACKAGES) run("pnpm", ["--dir", dir, "pack", "--pack-destination", out]);
   const tarballs = PACKAGES.map((dir) => {
+    run("pnpm", ["--dir", dir, "pack", "--pack-destination", out]);
     const { name, version } = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     return join(out, `${name.replace("@", "").replace("/", "-")}-${version}.tgz`);
   });
+  // pnpm pack must turn `workspace:^` into a real range, or npm would publish an uninstallable MCP server.
+  // Relative path: GNU tar reads "C:" in a Windows path as a remote host.
+  const mcpManifest = execFileSync(
+    "tar",
+    ["-xzOf", basename(tarballs[1]), "package/package.json"],
+    {
+      encoding: "utf8",
+      cwd: out,
+    },
+  );
+  const range = JSON.parse(mcpManifest).dependencies["@gvelasquez760/chile-kit"];
+  if (!/^\^\d/.test(range)) throw new Error(`MCP tarball depends on chile-kit "${range}"`);
+  console.log(`Packed ${tarballs.join(" and ")}; MCP depends on chile-kit ${range}`);
+  return tarballs;
+}
+
+function publish() {
+  const tarballs = pack();
 
   // npm: trusted publishing (OIDC) from GitHub Actions, provenance included. No token.
   for (const tarball of tarballs)
@@ -52,5 +77,6 @@ function publish() {
 
 const [command, version] = process.argv.slice(2);
 if (command === "version") setVersion(version);
+else if (command === "pack") pack();
 else if (command === "publish") publish();
-else throw new Error("Usage: node scripts/release.mjs version <x.y.z> | publish");
+else throw new Error("Usage: node scripts/release.mjs version <x.y.z> | pack | publish");

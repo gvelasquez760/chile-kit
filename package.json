@@ -124,6 +124,7 @@
     "knip": "knip",
     "depcruise": "depcruise src",
     "check": "pnpm lint && pnpm typecheck && pnpm knip && pnpm depcruise && pnpm coverage",
+    "verify": "pnpm check && pnpm build && pnpm check:package && pnpm --dir mcp typecheck && pnpm --dir mcp test && pnpm --dir mcp build && node scripts/release.mjs pack",
     "check:package": "publint && attw --pack . --profile esm-only",
     "size": "node scripts/size.mjs"
   },
