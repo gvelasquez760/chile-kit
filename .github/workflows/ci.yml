@@ -1,0 +1,29 @@
+# Quality gate: lint + typecheck + tests + build on every
+# push/PR. Matrix note: engines.node >=22.12 is the CONSUMER floor (they import
+# the prebuilt dist, guaranteed node22-compatible by tsup's `target: node22`);
+# the repo's own tooling (pnpm 12) needs Node >=22.13, so CI runs 22 + 24.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      # No `version:` — action-setup reads the pinned pnpm from package.json#packageManager.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
+      - run: pnpm run build

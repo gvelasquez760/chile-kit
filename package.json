@@ -1,0 +1,96 @@
+{
+  "name": "@gvelasquez760/chile-kit",
+  "version": "0.4.0",
+  "description": "Chilean formatting & validation toolkit: RUT, CLP, phone numbers, WhatsApp links, names. Zero dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Gary Velásquez (https://github.com/gvelasquez760)",
+  "keywords": [
+    "chile",
+    "rut",
+    "clp",
+    "currency",
+    "phone",
+    "e164",
+    "whatsapp",
+    "es-cl",
+    "formatting",
+    "validation"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gvelasquez760/chile-kit.git"
+  },
+  "homepage": "https://github.com/gvelasquez760/chile-kit#readme",
+  "bugs": {
+    "url": "https://github.com/gvelasquez760/chile-kit/issues"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@12.18.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./rut": {
+      "types": "./dist/rut.d.ts",
+      "import": "./dist/rut.js",
+      "default": "./dist/rut.js"
+    },
+    "./clp": {
+      "types": "./dist/clp.d.ts",
+      "import": "./dist/clp.js",
+      "default": "./dist/clp.js"
+    },
+    "./phone": {
+      "types": "./dist/phone.d.ts",
+      "import": "./dist/phone.js",
+      "default": "./dist/phone.js"
+    },
+    "./wa": {
+      "types": "./dist/wa.d.ts",
+      "import": "./dist/wa.js",
+      "default": "./dist/wa.js"
+    },
+    "./name": {
+      "types": "./dist/name.d.ts",
+      "import": "./dist/name.js",
+      "default": "./dist/name.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "lint": "biome check .",
+    "lint:fix": "biome check . --write",
+    "check": "pnpm lint && pnpm typecheck && pnpm knip && pnpm depcruise && pnpm test:run",
+    "knip": "knip",
+    "depcruise": "depcruise src"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.11",
+    "@types/node": "^26.4.0",
+    "dependency-cruiser": "^18.2.0",
+    "knip": "^6.33.0",
+    "tsup": "^8.5.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.2",
+    "vitest": "^4.1.11"
+  }
+}
