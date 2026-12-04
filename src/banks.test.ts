@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACCOUNT_TYPES, BANKS, findBank, getAccountType, getBank } from "./banks.js";
+import { ACCOUNT_TYPES, BANKS, type Bank, findBank, getAccountType, getBank } from "./banks.js";
 
 describe("BANKS", () => {
   it("has unique three-digit codes, sorted", () => {
@@ -57,5 +57,23 @@ describe("account types", () => {
     expect(getAccountType("checking")?.label).toBe("Cuenta corriente");
     expect(getAccountType("other")).toBeUndefined();
     expect(getAccountType(null)).toBeUndefined();
+  });
+});
+
+describe("custom bank lists", () => {
+  const mine: Bank = { code: "099", name: "Banco Nuevo", shortName: "Nuevo", brands: ["NuevoPay"] };
+  const banks = [...BANKS, mine];
+
+  it("finds a bank that is not in this release", () => {
+    expect(getBank(99, { banks })).toBe(mine);
+    expect(findBank("nuevopay", { banks })).toBe(mine);
+    expect(findBank("Nuevo", { banks })).toBe(mine);
+    expect(getBank(99)).toBeUndefined();
+  });
+
+  it("lets a custom entry take a former code", () => {
+    const reused: Bank = { code: "049", name: "Otro", shortName: "Otro", brands: [] };
+    expect(getBank("049", { banks: [...BANKS, reused] })).toBe(reused);
+    expect(getBank("049", { banks: [mine] })).toBeUndefined();
   });
 });

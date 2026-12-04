@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatRut, isValidRut, normalizeRut } from "./rut.js";
+import { formatRut, formatRutInput, isValidRut, normalizeRut, rutCheckDigit } from "./rut.js";
 
 describe("normalizeRut", () => {
   it("strips dots, dashes and spaces, uppercases K", () => {
@@ -67,5 +67,83 @@ describe("isValidRut", () => {
     expect(isValidRut("1111111111-3")).toBe(false);
     // 9-digit bodies are still fine: 111.111.111 → verifier 8
     expect(isValidRut("111111111-8")).toBe(true);
+  });
+});
+
+describe("rutCheckDigit", () => {
+  it("computes the modulo-11 verifier, with 10 as K and 11 as 0", () => {
+    expect(rutCheckDigit("12345678")).toBe("5");
+    expect(rutCheckDigit("12.345.678")).toBe("5");
+    expect(rutCheckDigit(" 10.000.013 ")).toBe("K");
+    expect(rutCheckDigit(10000013)).toBe("K");
+    expect(rutCheckDigit("6")).toBe("K");
+    expect(rutCheckDigit("1000013")).toBe("0");
+  });
+
+  it("returns null for anything that is not a 1-9 digit body", () => {
+    for (const body of [null, undefined, "", "0", "000", "abc", "12-3", "1234567890", -5, 1.5]) {
+      expect(rutCheckDigit(body)).toBeNull();
+    }
+  });
+
+  it("agrees with isValidRut", () => {
+    for (const body of ["1", "76086428", "999999999"]) {
+      expect(isValidRut(`${body}-${rutCheckDigit(body)}`)).toBe(true);
+    }
+  });
+});
+
+describe("isValidRut minBody", () => {
+  it("rejects bodies below the minimum, keeps the default at 1", () => {
+    expect(isValidRut("6-K")).toBe(true);
+    expect(isValidRut("6-K", { minBody: 1_000_000 })).toBe(false);
+    expect(isValidRut("12.345.678-5", { minBody: 1_000_000 })).toBe(true);
+    expect(isValidRut("1.000.000-0", { minBody: 1_000_000 })).toBe(
+      rutCheckDigit("1000000") === "0",
+    );
+  });
+});
+
+describe("formatRutInput", () => {
+  it("formats progressively as the user types", () => {
+    const typed = "123456785";
+    const steps = [...typed].map((_, i) => formatRutInput(typed.slice(0, i + 1)));
+    expect(steps).toEqual([
+      "1",
+      "1-2",
+      "12-3",
+      "123-4",
+      "1.234-5",
+      "12.345-6",
+      "123.456-7",
+      "1.234.567-8",
+      "12.345.678-5",
+    ]);
+  });
+
+  it("re-formats what the user already typed or pasted", () => {
+    expect(formatRutInput("12.345.678-5")).toBe("12.345.678-5");
+    expect(formatRutInput(" 12 345 678 k")).toBe("12.345.678-K");
+    expect(formatRutInput("12.345.678-")).toBe("1.234.567-8"); // verifier deleted
+    expect(formatRutInput("1.234.567-")).toBe("123.456-7");
+  });
+
+  it("keeps a K only as the last character", () => {
+    expect(formatRutInput("1k")).toBe("1-K");
+    expect(formatRutInput("k")).toBe("K");
+    expect(formatRutInput("1K2")).toBe("1-2");
+    expect(formatRutInput("abc")).toBe("");
+  });
+
+  it("caps the value at 9 body digits plus the verifier", () => {
+    expect(formatRutInput("12345678901")).toBe("123.456.789-0");
+    expect(formatRutInput("1234567890K")).toBe("123.456.789-0");
+    expect(formatRutInput("123456789K")).toBe("123.456.789-K");
+  });
+
+  it("returns an empty string for empty input", () => {
+    expect(formatRutInput("")).toBe("");
+    expect(formatRutInput(null)).toBe("");
+    expect(formatRutInput(undefined)).toBe("");
   });
 });

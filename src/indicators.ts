@@ -1,5 +1,7 @@
-// Chilean economic indicators (UF, UTM, dólar observado, euro) from the free
-// mindicador.cl API, which republishes Banco Central de Chile and SII values.
+// Chilean economic indicators (UF, UTM, dólar observado, euro). Default source:
+// the free, community-run mindicador.cl API, which republishes Banco Central de
+// Chile and SII values with no SLA. `cmfSource` reads the official CMF API
+// (free key); use it as the primary source or as a `fallback` in production.
 //
 // Zero dependencies and no Node-only APIs: uses the global `fetch`, so it runs
 // in Node, browsers, Next.js Server Components, Route Handlers and the Edge
@@ -90,6 +92,20 @@ export function createMemoryCache(ttlMs = 60 * 60 * 1000): IndicatorCache {
   };
 }
 
+/**
+ * Where indicator values come from: a URL per request and a parser for the
+ * JSON it returns. `parse` throws {@link IndicatorError} (`"not-found"`,
+ * `"invalid-response"`) when the body has no usable value.
+ */
+export interface IndicatorSource {
+  /** Short name for messages: `"mindicador"`, `"cmf"`. */
+  readonly name: string;
+  /** URL for one indicator; `date` is a validated `"YYYY-MM-DD"`, or undefined for the latest. */
+  url(code: IndicatorCode, date: string | undefined): string;
+  /** Map the parsed JSON body to a value. */
+  parse(body: unknown, code: IndicatorCode, date: string | undefined): IndicatorValue;
+}
+
 /** Options for {@link getIndicator}. */
 export interface GetIndicatorOptions {
   /** Value for a specific day, `"YYYY-MM-DD"`. Default: the latest published value. */
@@ -107,8 +123,18 @@ export interface GetIndicatorOptions {
   readonly fetchOptions?: RequestInit;
   /** `fetch` implementation. Default: the global `fetch`. */
   readonly fetch?: typeof fetch;
-  /** API base URL. Default `"https://mindicador.cl/api"`. */
+  /**
+   * Base URL for the default mindicador source. Default `"https://mindicador.cl/api"`.
+   * Ignored when `source` is set (pass it to `mindicadorSource({ baseUrl })` instead).
+   */
   readonly baseUrl?: string;
+  /** Source to ask first. Default: {@link mindicadorSource}. */
+  readonly source?: IndicatorSource;
+  /**
+   * Sources to try, in order, when the previous one throws an {@link IndicatorError}
+   * (down, timeout, bad answer or no value). Example: `cmfSource({ apiKey })`.
+   */
+  readonly fallback?: IndicatorSource | readonly IndicatorSource[];
 }
 
 let defaultCache: IndicatorCache | undefined;
@@ -156,19 +182,120 @@ function headersOf(init: RequestInit | undefined): Record<string, string> {
   return init?.headers ? Object.fromEntries(new Headers(init.headers)) : {};
 }
 
-/** `"2026-12-04"` → `"04-12-2026"` (mindicador's path format), validated. */
-function toApiDate(date: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+/** Throw a RangeError unless `date` is a real calendar day written `YYYY-MM-DD`. */
+function checkDate(date: string): void {
   const parsed = new Date(`${date}T00:00:00Z`);
-  if (!match || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    Number.isNaN(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 10) !== date
+  ) {
     throw new RangeError(`Invalid date "${date}": expected YYYY-MM-DD`);
   }
-  return `${match[3]}-${match[2]}-${match[1]}`;
 }
 
-interface ApiResponse {
-  nombre?: unknown;
-  serie?: unknown;
+function notFound(code: IndicatorCode, source: string, date: string | undefined): IndicatorError {
+  return new IndicatorError(
+    "not-found",
+    code,
+    `${source} has no ${code} value for ${date ?? "the latest date"}`,
+  );
+}
+
+/**
+ * The community-run [mindicador.cl](https://mindicador.cl) API: free, no key,
+ * no SLA. The default source.
+ */
+export function mindicadorSource(options: { readonly baseUrl?: string } = {}): IndicatorSource {
+  const baseUrl = (options.baseUrl ?? "https://mindicador.cl/api").replace(/\/+$/, "");
+  return {
+    name: "mindicador",
+    url(code, date) {
+      if (date === undefined) return `${baseUrl}/${code}`;
+      const [year, month, day] = date.split("-");
+      return `${baseUrl}/${code}/${day}-${month}-${year}`;
+    },
+    parse(raw, code, date) {
+      const body = raw as { nombre?: unknown; serie?: unknown } | null;
+      if (!Array.isArray(body?.serie)) {
+        throw new IndicatorError("invalid-response", code, `mindicador returned no "serie" array`);
+      }
+      const point = body.serie[0] as { fecha?: unknown; valor?: unknown } | undefined;
+      if (!point) throw notFound(code, "mindicador", date);
+      const instant = typeof point.fecha === "string" ? new Date(point.fecha) : undefined;
+      if (typeof point.valor !== "number" || !instant || Number.isNaN(instant.getTime())) {
+        throw new IndicatorError("invalid-response", code, "mindicador returned a malformed value");
+      }
+      return {
+        code,
+        name: typeof body.nombre === "string" ? body.nombre : code,
+        value: point.valor,
+        date: toChileISODate(instant),
+      };
+    },
+  };
+}
+
+/** CMF resource path and response key per indicator. */
+const CMF: Readonly<Record<IndicatorCode, { key: string; name: string }>> = {
+  uf: { key: "UFs", name: "Unidad de fomento (UF)" },
+  utm: { key: "UTMs", name: "Unidad Tributaria Mensual (UTM)" },
+  dolar: { key: "Dolares", name: "Dólar observado" },
+  euro: { key: "Euros", name: "Euro" },
+};
+
+/**
+ * The official CMF API (`api.cmfchile.cl`, Comisión para el Mercado
+ * Financiero). Needs a free key from https://api.cmfchile.cl; read it from
+ * your environment, never commit it. The key travels in the query string, as
+ * the API requires, and is masked in error messages.
+ *
+ * ```ts
+ * const source = cmfSource({ apiKey: process.env.CMF_API_KEY ?? "" });
+ * await getIndicator("uf", { source });                                   // CMF only
+ * await getIndicator("uf", { fallback: source });                         // mindicador, then CMF
+ * ```
+ */
+export function cmfSource(options: {
+  readonly apiKey: string;
+  readonly baseUrl?: string;
+}): IndicatorSource {
+  const baseUrl = (options.baseUrl ?? "https://api.cmfchile.cl/api-sbifv3/recursos_api").replace(
+    /\/+$/,
+    "",
+  );
+  const query = `apikey=${encodeURIComponent(options.apiKey)}&formato=json`;
+  return {
+    name: "cmf",
+    url(code, date) {
+      if (date === undefined) return `${baseUrl}/${code}?${query}`;
+      const [year, month, day] = date.split("-");
+      // UTM is monthly: the API serves it by year and month.
+      const path = code === "utm" ? `${year}/${month}` : `${year}/${month}/dias/${day}`;
+      return `${baseUrl}/${code}/${path}?${query}`;
+    },
+    parse(raw, code, date) {
+      const list = (raw as Record<string, unknown> | null)?.[CMF[code].key];
+      if (!Array.isArray(list)) {
+        throw new IndicatorError("invalid-response", code, `CMF returned no "${CMF[code].key}"`);
+      }
+      const point = list.at(-1) as { Valor?: unknown; Fecha?: unknown } | undefined;
+      if (!point) throw notFound(code, "CMF", date);
+      // Values come es-CL formatted: "39.643,59".
+      const value =
+        typeof point.Valor === "string"
+          ? Number(point.Valor.replace(/\./g, "").replace(",", "."))
+          : Number.NaN;
+      if (
+        !Number.isFinite(value) ||
+        typeof point.Fecha !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(point.Fecha)
+      ) {
+        throw new IndicatorError("invalid-response", code, "CMF returned a malformed value");
+      }
+      return { code, name: CMF[code].name, value, date: point.Fecha };
+    },
+  };
 }
 
 /** The cache a call should use: the caller's, none (`null`), or the shared default. */
@@ -183,14 +310,15 @@ async function requestJson(
   url: string,
   code: IndicatorCode,
   options: GetIndicatorOptions,
-): Promise<ApiResponse> {
+): Promise<unknown> {
+  const shown = url.replace(/([?&]apikey=)[^&]*/i, "$1***");
   const fetchImpl = options.fetch ?? globalThis.fetch;
   const ms = options.timeoutMs ?? 10_000;
   const request = deadline(ms, options.signal);
   const aborted = (cause: unknown) =>
     request.timedOut()
-      ? new IndicatorError("timeout", code, `${url} did not answer within ${ms} ms`, { cause })
-      : new IndicatorError("network", code, `Could not reach ${url}`, { cause });
+      ? new IndicatorError("timeout", code, `${shown} did not answer within ${ms} ms`, { cause })
+      : new IndicatorError("network", code, `Could not reach ${shown}`, { cause });
   try {
     let response: Response;
     try {
@@ -206,50 +334,20 @@ async function requestJson(
       throw aborted(cause);
     }
     if (!response.ok) {
-      throw new IndicatorError("http", code, `${url} answered HTTP ${response.status}`, {
+      throw new IndicatorError("http", code, `${shown} answered HTTP ${response.status}`, {
         status: response.status,
       });
     }
     try {
       // The body counts against the deadline too: a server can send headers and then stall.
-      return (await Promise.race([response.json(), request.aborted])) as ApiResponse;
+      return await Promise.race([response.json(), request.aborted]);
     } catch (cause) {
       if (request.signal.aborted) throw aborted(cause);
-      throw new IndicatorError("invalid-response", code, `${url} did not return JSON`, { cause });
+      throw new IndicatorError("invalid-response", code, `${shown} did not return JSON`, { cause });
     }
   } finally {
     request.dispose();
   }
-}
-
-/** Validate a mindicador body and map its newest point. */
-function toValue(
-  body: ApiResponse | null,
-  code: IndicatorCode,
-  url: string,
-  date: string | undefined,
-): IndicatorValue {
-  if (!Array.isArray(body?.serie)) {
-    throw new IndicatorError("invalid-response", code, `${url} returned no "serie" array`);
-  }
-  const point = body.serie[0] as { fecha?: unknown; valor?: unknown } | undefined;
-  if (!point) {
-    throw new IndicatorError(
-      "not-found",
-      code,
-      `No ${code} value for ${date ?? "the latest date"}`,
-    );
-  }
-  const instant = typeof point.fecha === "string" ? new Date(point.fecha) : undefined;
-  if (typeof point.valor !== "number" || !instant || Number.isNaN(instant.getTime())) {
-    throw new IndicatorError("invalid-response", code, `${url} returned a malformed value`);
-  }
-  return {
-    code,
-    name: typeof body.nombre === "string" ? body.nombre : code,
-    value: point.valor,
-    date: toChileISODate(instant),
-  };
 }
 
 /**
@@ -263,25 +361,39 @@ function toValue(
  *
  * Throws {@link IndicatorError} (`reason`: `"network"`, `"timeout"`, `"http"`,
  * `"invalid-response"`, `"not-found"`) and `RangeError` for an unknown
- * code or a malformed date.
+ * code or a malformed date. With a `fallback`, the error is the last source's.
  */
 export async function getIndicator(
   code: IndicatorCode,
   options: GetIndicatorOptions = {},
 ): Promise<IndicatorValue> {
   if (!INDICATOR_CODES.includes(code)) throw new RangeError(`Unknown indicator "${code}"`);
-  const apiDate = options.date === undefined ? undefined : toApiDate(options.date);
+  const { date } = options;
+  if (date !== undefined) checkDate(date);
   const cache = cacheFor(options);
-  const key = `${code}:${options.date ?? "latest"}`;
+  const key = `${code}:${date ?? "latest"}`;
 
   const cached = await cache?.get(key);
   if (cached) return cached;
 
-  const baseUrl = (options.baseUrl ?? "https://mindicador.cl/api").replace(/\/+$/, "");
-  const url = apiDate ? `${baseUrl}/${code}/${apiDate}` : `${baseUrl}/${code}`;
-  const value = toValue(await requestJson(url, code, options), code, url, options.date);
-  await cache?.set(key, value);
-  return value;
+  const sources = [
+    options.source ?? mindicadorSource({ baseUrl: options.baseUrl }),
+    ...[options.fallback ?? []].flat(),
+  ];
+  let failure: unknown;
+  for (const source of sources) {
+    try {
+      const body = await requestJson(source.url(code, date), code, options);
+      const value = source.parse(body, code, date);
+      await cache?.set(key, value);
+      return value;
+    } catch (error) {
+      // Only source failures move on to the fallback; a caller bug (TypeError…) surfaces.
+      if (!(error instanceof IndicatorError)) throw error;
+      failure = error;
+    }
+  }
+  throw failure;
 }
 
 /**

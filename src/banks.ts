@@ -105,14 +105,29 @@ function fold(value: string): string {
 }
 
 /**
+ * Options for {@link getBank} and {@link findBank}: search your own list,
+ * for a bank that opened after this release or a private label of your own:
+ * `findBank("Mi Banco", { banks: [...BANKS, myBank] })`.
+ */
+export interface BankLookupOptions {
+  /** Banks to search. Default {@link BANKS}. */
+  readonly banks?: readonly Bank[];
+}
+
+/**
  * Look up a bank by code: `"012"`, `"12"` or `12`. The code of a merged bank
  * gives the bank that absorbed it: `"049"` (Banco Security) → Banco BICE.
  */
-export function getBank(code: string | number | null | undefined): Bank | undefined {
+export function getBank(
+  code: string | number | null | undefined,
+  options: BankLookupOptions = {},
+): Bank | undefined {
   if (code == null) return undefined;
+  const banks = options.banks ?? BANKS;
   const key = String(code).trim().padStart(3, "0");
-  const current = FORMER_CODES[key] ?? key;
-  return BANKS.find((bank) => bank.code === current);
+  return (
+    banks.find((bank) => bank.code === key) ?? banks.find((bank) => bank.code === FORMER_CODES[key])
+  );
 }
 
 /** Folded name without a leading "Banco", so "Falabella" matches "Banco Falabella". */
@@ -125,11 +140,14 @@ function nameKey(value: string): string {
  * accents, punctuation and a leading "Banco": `"bancoestado"`, `"Falabella"`,
  * `"Banco Edwards"` (→ Banco de Chile), `"Security"` (→ Banco BICE), `"itau"`.
  */
-export function findBank(name: string | null | undefined): Bank | undefined {
+export function findBank(
+  name: string | null | undefined,
+  options: BankLookupOptions = {},
+): Bank | undefined {
   if (!name) return undefined;
   const key = nameKey(name);
   if (!key) return undefined;
-  return BANKS.find((bank) =>
+  return (options.banks ?? BANKS).find((bank) =>
     [bank.name, bank.shortName, ...bank.brands, ...(FORMER_NAMES[bank.code] ?? [])].some(
       (candidate) => nameKey(candidate) === key,
     ),
