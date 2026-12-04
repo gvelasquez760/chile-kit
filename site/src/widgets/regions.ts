@@ -75,9 +75,11 @@ export default function regions(root: HTMLElement): void {
         ? getCommunesByRegion(region)
         : getCommunesByRegion("RM");
     count.textContent =
-      q.value.trim() || region
-        ? `${list.length} communes`
-        : "Showing Región Metropolitana. Search or pick a region.";
+      list.length === 0
+        ? `No commune matches "${q.value.trim()}"${region ? " in this region" : ""}. Try fewer letters or All regions.`
+        : q.value.trim() || region
+          ? `${list.length} communes`
+          : "Showing Región Metropolitana. Search or pick a region.";
     body.replaceChildren(
       ...list.map((c) => {
         const row = document.createElement("tr");

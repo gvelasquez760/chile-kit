@@ -25,6 +25,8 @@ A stdio [Model Context Protocol](https://modelcontextprotocol.io) server built o
 claude mcp add chile-kit -- npx -y @gvelasquez760/chile-kit-mcp
 ```
 
+On native Windows, wrap `npx` in `cmd /c`: `claude mcp add chile-kit -- cmd /c npx -y @gvelasquez760/chile-kit-mcp`, and in JSON configs use `"command": "cmd", "args": ["/c", "npx", "-y", "@gvelasquez760/chile-kit-mcp"]`.
+
 **Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`.cursor/mcp.json` or `~/.cursor/mcp.json`) and most other MCP clients
 
 ```json
@@ -56,22 +58,22 @@ Requires Node 22.12 or newer.
 
 ## Tools
 
-| Tool                | Input                                            | Output                                   |
-| ------------------- | ------------------------------------------------ | ---------------------------------------- |
-| `validate_rut`      | `rut`                                            | `{ valid, normalized, formatted }`       |
-| `format_rut`        | `rut`                                            | `{ formatted, normalized, valid }`       |
-| `format_clp`        | `amount`                                         | `{ formatted }`, e.g. `"$1.234.567"`     |
-| `normalize_phone`   | `phone`                                          | `{ valid, e164, display }`               |
-| `whatsapp_link`     | `phone`, `text?`                                 | `{ url }`                                |
-| `search_communes`   | `query`, `region?`, `limit?` (default 10)        | communes with CUT code, slug and region  |
-| `get_region`        | `region` (code, id, ISO, name or a commune name) | region with provinces and communes       |
-| `list_banks`        | none                                             | `{ banks, accountTypes }` with CMF codes |
-| `iva_from_net`      | `net`, `rate?`                                   | `{ net, iva, gross }`                    |
-| `iva_from_gross`    | `gross`, `rate?`                                 | `{ net, iva, gross }`                    |
-| `get_indicators`    | `codes?` (`uf`, `utm`, `dolar`, `euro`), `date?` | live values in pesos from mindicador.cl  |
-| `format_date_chile` | `date?`, `style?`                                | date and time in America/Santiago        |
+| Tool                | Input                                                                     | Output                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `validate_rut`      | `rut`                                                                     | `{ valid, normalized, formatted }`                                                                         |
+| `format_rut`        | `rut`                                                                     | `{ formatted, normalized, valid }`                                                                         |
+| `format_clp`        | `amount`                                                                  | `{ formatted }`, e.g. `"$1.234.567"`                                                                       |
+| `normalize_phone`   | `phone`                                                                   | `{ valid, e164, display }`                                                                                 |
+| `whatsapp_link`     | `phone`, `text?`                                                          | `{ url }`                                                                                                  |
+| `search_communes`   | `query`, `region?`, `limit?` (default 10)                                 | communes with CUT code, slug and region (unknown region: error)                                            |
+| `get_region`        | `region` (code or number, id, ISO, roman numeral, name or a commune name) | region with provinces and communes                                                                         |
+| `list_banks`        | none                                                                      | `{ banks, accountTypes }` with CMF codes                                                                   |
+| `iva_from_net`      | `net`, `rate?`                                                            | `{ net, iva, gross }`                                                                                      |
+| `iva_from_gross`    | `gross`, `rate?`                                                          | `{ net, iva, gross }`                                                                                      |
+| `get_indicators`    | `codes?` (`uf`, `utm`, `dolar`, `euro`), `date?`                          | `{ values, errors? }`: live values in pesos from mindicador.cl, plus an error per code that did not answer |
+| `format_date_chile` | `date?` (instant or `YYYY-MM-DD`), `style?`                               | date and time in America/Santiago                                                                          |
 
-Inputs are validated with zod. A failed live lookup comes back as a tool error with the reason, so the agent can retry or explain.
+Inputs are validated with zod and unknown arguments are rejected. Every tool is annotated read-only; only `get_indicators` touches the network. `get_indicators` returns the values that answered and an `errors` entry per code that did not (no dólar on weekends, for example); it is a tool error only when every code failed.
 
 ## Use it as a library
 

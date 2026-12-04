@@ -32,7 +32,7 @@ yarn add @gvelasquez760/chile-kit
 bun add @gvelasquez760/chile-kit
 ```
 
-ESM only. Node 22.12 or newer, modern browsers, Next.js (Server and Client Components, Route Handlers, middleware, Edge), Deno and Bun. No Node-only APIs.
+ESM only. Node 22.12 or newer, modern browsers, Next.js (Server and Client Components, Route Handlers, proxy, Edge), Deno and Bun. No Node-only APIs. CommonJS code can `require()` it on Node 22.12+ (no top-level await); in TypeScript use `module: "nodenext"`.
 
 ## For AI agents (MCP)
 
@@ -43,6 +43,8 @@ ESM only. Node 22.12 or newer, modern browsers, Next.js (Server and Client Compo
 ```sh
 claude mcp add chile-kit -- npx -y @gvelasquez760/chile-kit-mcp
 ```
+
+On native Windows, wrap `npx` in `cmd /c`: `claude mcp add chile-kit -- cmd /c npx -y @gvelasquez760/chile-kit-mcp` (and `"command": "cmd", "args": ["/c", "npx", "-y", "@gvelasquez760/chile-kit-mcp"]` in the JSON configs below).
 
 **Claude Desktop** (`claude_desktop_config.json`) and **Cursor** (`.cursor/mcp.json`)
 
@@ -134,6 +136,7 @@ isValidRut("00-0"); // false: passes modulo 11, but no real RUT is all zeros
 normalizeRut(" 12.345.678-5 "); // "123456785"     store this
 formatRut("123456785"); // "12.345.678-5"  show this
 formatRut("7"); // "7"             too short to parse: comes back as-is
+normalizeRut("hola"); // null            not RUT-shaped
 ```
 
 Syntactic check only (factors 2..7, 10 → K, 11 → 0; body of 1 to 9 digits). It does not query SII.
@@ -263,7 +266,7 @@ chileToday(); // today in Chile, wherever the code runs
 formatChileDate(null); // ""
 ```
 
-Always `America/Santiago` (daylight saving included), whatever the server time zone. `Intl` is used only to convert the instant to Santiago's numeric calendar fields; every string is assembled from fixed es-CL tables, so the server-rendered HTML and the browser produce the same bytes. Inputs: `Date`, epoch milliseconds or ISO string.
+Always `America/Santiago` (daylight saving included), whatever the server time zone. A date-only string (`"2026-12-04"`) is a Chilean calendar date: midnight in Santiago, so it never shifts to the previous day. `Intl` is used only to convert the instant to Santiago's numeric calendar fields; every string is assembled from fixed es-CL tables, so the server-rendered HTML and the browser produce the same bytes. Inputs: `Date`, epoch milliseconds or ISO string.
 
 </details>
 
@@ -311,10 +314,12 @@ getBank("012")?.shortName; // "BancoEstado"
 getBank(1)?.name; // "Banco de Chile"
 findBank("Banco Edwards")?.code; // "001": brands map to their bank
 findBank("itau")?.code; // "039"
+findBank("Falabella")?.code; // "051": "Banco" is optional
+getBank("049")?.shortName; // "BICE": Banco Security merged into BICE in 2025
 ACCOUNT_TYPES; // checking "Cuenta corriente", demand "Cuenta vista", rut "CuentaRUT", savings "Cuenta de ahorro"
 ```
 
-Banks supervised by the CMF, with the three-digit code (ex-SBIF) transfer forms use. Cooperatives and prepaid-card issuers are not banks and are not listed.
+Banks supervised by the CMF, with the three-digit code (ex-SBIF) transfer forms use. Cooperatives and prepaid-card issuers are not banks and are not listed. Banks that merged (Security into BICE, CMF Res. Ex. 10940 of 2025) keep their old code and name as aliases of the surviving bank. The data is frozen.
 
 </details>
 
@@ -349,18 +354,31 @@ Full reference with live examples: [docs](https://gvelasquez760.github.io/chile-
 
 ## Next.js
 
-Pure ESM with subpath exports and types that resolve under `moduleResolution: "bundler"` and `"node16"`. No Node-only APIs, so every module runs in Server Components, Client Components, Route Handlers, middleware and the Edge runtime. `sideEffects: false` keeps unused modules (like the communes dataset) out of client bundles.
+Pure ESM with subpath exports and types that resolve under `moduleResolution: "bundler"` and `"node16"`. No Node-only APIs, so every module runs in Server Components, Client Components, Route Handlers, `proxy.ts` (formerly middleware) and the Edge runtime. `sideEffects: false` keeps unused modules (like the communes dataset) out of client bundles.
 
 ```tsx
-// app/page.tsx (Server Component): UF cached by Next.js for an hour
+// app/page.tsx (Server Component). Works with cacheComponents: true, the create-next-app default.
 import { formatCLP } from "@gvelasquez760/chile-kit/clp";
 import { getIndicator } from "@gvelasquez760/chile-kit/indicators";
+import { cacheLife } from "next/cache";
 
-export default async function Page() {
-  const uf = await getIndicator("uf", { fetchOptions: { next: { revalidate: 3600 } } });
-  return <p>UF hoy: {formatCLP(uf.value)}</p>;
+async function Uf() {
+  "use cache";
+  cacheLife("hours");
+  try {
+    const uf = await getIndicator("uf", { timeoutMs: 5000 });
+    return <p>UF hoy: {formatCLP(uf.value)}</p>;
+  } catch {
+    return <p>UF no disponible.</p>; // mindicador.cl down or slow: the build still passes
+  }
+}
+
+export default function Page() {
+  return <Uf />;
 }
 ```
+
+A cached component is rendered at build time, so `next build` calls mindicador.cl: keep the `timeoutMs` and the `try`/`catch` so a slow API cannot fail or stall the build. Without `cacheComponents`, pass `fetchOptions: { next: { revalidate: 3600 } }` instead. `"use cache"` is not available in the Edge runtime; there, rely on the library's own in-memory cache.
 
 ```tsx
 "use client";

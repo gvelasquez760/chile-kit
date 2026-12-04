@@ -23,7 +23,7 @@ formatChileTime(at);                 // "23:30"
 formatChileDateTime(at, "long");     // "4 de diciembre de 2026, 23:30"
 toChileISODate(at);                  // "2026-12-04"
 chileToday();                        // today's date in Chile, wherever the code runs</code></pre>
-<p>Inputs can be a <code>Date</code>, epoch milliseconds or an ISO string; invalid or nullish input returns <code>""</code>.</p>
+<p>Inputs can be a <code>Date</code>, epoch milliseconds or an ISO string; invalid or nullish input returns <code>""</code>. A date-only string (<code>"2026-12-04"</code>) is a Chilean calendar date, midnight in Santiago, so it never shifts to the previous day.</p>
     </main>
     <!--footer-->
   </body>
