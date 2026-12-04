@@ -1,7 +1,7 @@
 {
   "name": "chile-kit",
   "version": "1.0.0",
-  "description": "Chilean stuff for AI agents (and humans): RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero deps, typed, MCP-ready.",
+  "description": "The toolkit for building software in Chile: RUT, pesos, IVA, regions and communes, banks, UF/UTM and Santiago dates. Typed, zero dependencies, MCP-ready.",
   "type": "module",
   "license": "MIT",
   "author": "Gary Velásquez (https://github.com/gvelasquez760)",

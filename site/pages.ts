@@ -19,7 +19,7 @@ export const PAGES: readonly Page[] = [
     nav: "Home",
     title: "chile-kit: Chilean utilities for AI agents and TypeScript",
     description:
-      "Chilean stuff for AI agents (and humans): validate RUT, format CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero deps, typed, MCP-ready.",
+      "The toolkit for building software in Chile: validate RUT, format CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Typed, zero dependencies, MCP-ready.",
   },
   {
     slug: "rut",

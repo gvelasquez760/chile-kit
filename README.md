@@ -4,7 +4,7 @@
 
 # chile-kit
 
-**Chilean stuff for AI agents (and humans): RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero deps, typed, MCP-ready.**
+**The toolkit for building software in Chile: RUT, pesos, IVA, regions and communes, banks, UF/UTM and Santiago dates. Typed, zero dependencies, with an MCP server for AI agents.**
 
 [![npm version](https://img.shields.io/npm/v/chile-kit)](https://www.npmjs.com/package/chile-kit)
 [![CI](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
@@ -22,6 +22,7 @@
 
 - **Done once, carefully.** The helpers every Chilean product rewrites (RUT, pesos, IVA, regions and communes, bank codes, UF, Santiago dates), typed and tested to 100% coverage, with official sources cited for every dataset.
 - **Runs everywhere, renders the same.** Zero dependencies and only web-standard APIs: Node, browsers, Deno, Bun, Next.js Server and Client Components and the Edge runtime, with identical output on the server and in the browser.
+- **From form to invoice.** Zod schemas validate the fields and output the values you store; IVA and invoice totals follow SII rounding; [a checkout](#build-a-chilean-checkout-in-5-minutes) takes a few lines.
 - **Ready for agents.** An [MCP server](https://github.com/gvelasquez760/chile-kit/tree/main/mcp) exposes the same functions as tools, and [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt) / [llms-full.txt](https://gvelasquez760.github.io/chile-kit/llms-full.txt) describe the API for models.
 
 ## Install
@@ -36,6 +37,47 @@ bun add chile-kit
 Also on [JSR](https://jsr.io/@gvelasquez760/chile-kit) as `@gvelasquez760/chile-kit`, and mirrored on GitHub Packages as `@gvelasquez760/chile-kit` and `@gvelasquez760/chile-kit-mcp`. Until 1.0.2 the npm packages were `@gvelasquez760/chile-kit` and `@gvelasquez760/chile-kit-mcp`; those names are deprecated and point here, so switch the import paths when you upgrade.
 
 ESM only. Node 22.12 or newer, modern browsers, Next.js (Server and Client Components, Route Handlers, proxy, Edge), Deno and Bun. No Node-only APIs. CommonJS code can `require()` it on Node 22.12+ (no top-level await); in TypeScript use `module: "nodenext"`.
+
+## Build a Chilean checkout in 5 minutes
+
+The fields every Chilean checkout asks for, validated and normalized for storage, with the total in pesos and IVA:
+
+```sh
+npm install chile-kit zod
+```
+
+```ts
+import { formatCLP } from "chile-kit/clp";
+import { grossFromNet, ivaFromNet } from "chile-kit/iva";
+import { getCommune } from "chile-kit/regions";
+import { communeCodeSchema, personRutSchema, phoneSchema, regionCodeSchema } from "chile-kit/zod";
+import { z } from "zod";
+
+const Checkout = z.object({
+  rut: personRutSchema, // "12.345.678-5" → "123456785"
+  phone: phoneSchema, // "9 1234 5678" → "+56912345678"
+  region: regionCodeSchema, // "RM" → "13"
+  commune: communeCodeSchema, // "nunoa" → "13120"
+});
+
+// On the server (Route Handler, Server Action, API): never trust the browser.
+export function placeOrder(form: unknown, net: number) {
+  const result = Checkout.safeParse(form);
+  if (!result.success) return { ok: false, errors: z.flattenError(result.error).fieldErrors };
+  const order = result.data; // canonical values, ready to store
+  return {
+    ok: true,
+    order,
+    shipTo: getCommune(order.commune)?.name, // "Ñuñoa"
+    summary: `Neto ${formatCLP(net)} + IVA ${formatCLP(ivaFromNet(net))} = ${formatCLP(grossFromNet(net))}`,
+    // "Neto $25.210 + IVA $4.790 = $30.000"
+  };
+}
+
+placeOrder({ rut: "12.345.678-5", phone: "912345678", region: "RM", commune: "nunoa" }, 25_210);
+```
+
+Error messages come in Spanish ("RUT inválido", "Celular chileno inválido"). The same schemas drive the form in the browser: [`examples/next/app/checkout-form.tsx`](https://github.com/gvelasquez760/chile-kit/blob/main/examples/next/app/checkout-form.tsx) wires them to react-hook-form with `zodResolver`, formats the RUT as it is typed and fills the commune select from the region. zod is an optional peer dependency: only `chile-kit/zod` needs it.
 
 ## For AI agents (MCP)
 
@@ -109,7 +151,7 @@ findCommune("nunoa")?.code; // "13120"
 formatChileDateTime(new Date()); // "04-12-2026 14:05", Santiago time on any server
 ```
 
-Everything is also exported from the package root (`import { formatRut } from "chile-kit"`); with `sideEffects: false`, bundlers keep only what you use (importing `formatRut` from the root adds about 270 bytes).
+Everything is also exported from the package root (`import { formatRut } from "chile-kit"`); with `sideEffects: false`, bundlers keep only what you use (importing `formatRut` from the root adds about 300 bytes, minified; CI checks it).
 
 ## Modules
 
@@ -123,6 +165,7 @@ Everything is also exported from the package root (`import { formatRut } from "c
 | [`/name`](https://gvelasquez760.github.io/chile-kit/name/)             | Title-case person names                               |
 | [`/date`](https://gvelasquez760.github.io/chile-kit/date/)             | Dates and times in `America/Santiago`                 |
 | [`/regions`](https://gvelasquez760.github.io/chile-kit/regions/)       | 16 regions, 56 provinces, 346 communes with CUT codes |
+| [`/zod`](https://gvelasquez760.github.io/chile-kit/zod/)               | Zod schemas for RUT, phone, CLP, region and commune   |
 | [`/banks`](https://gvelasquez760.github.io/chile-kit/banks/)           | Bank codes (CMF/SBIF) and account types for transfers |
 | [`/indicators`](https://gvelasquez760.github.io/chile-kit/indicators/) | UF, UTM, dólar observado and euro from mindicador.cl  |
 
@@ -461,6 +504,25 @@ A complete app (cached UF, client RUT form, region and commune selects) lives in
 - **Regions, provinces and communes.** The record shape builds on the community dataset [juanbrujo/chile-regiones-comunas](https://github.com/juanbrujo/chile-regiones-comunas) (MIT) by [@juanbrujo](https://github.com/juanbrujo) and its contributors, which grew out of [this 2016 gist](https://gist.github.com/juanbrujo/0fd2f4d126b3ce5a95a7dd1f28b3d8dd). The format with region abbreviations as `id` and accent-free commune slugs comes from Gary Velásquez's 2022 contribution to that gist. Codes (CUT), names and provinces were verified one by one against the official source: [Decreto 1115 (2018)](https://www.bcn.cl/leychile/navegar?idNorma=1123248) of the Ministerio del Interior y Seguridad Pública, which created the Ñuble region codes. Region ids are the [ISO 3166-2:CL](https://www.iso.org/obp/ui/#iso:code:3166:CL) codes. CUT codes, names and provinces come from that public, official decree; the community project's MIT notice ships with the package in [THIRD_PARTY_NOTICES.md](https://github.com/gvelasquez760/chile-kit/blob/main/THIRD_PARTY_NOTICES.md).
 - **Banks.** [CMF, Entidades fiscalizadas: Bancos](https://www.cmfchile.cl/portal/principal/623/w4-propertyvalue-29280.html), checked 2026-12-04.
 - **Indicators.** [mindicador.cl](https://mindicador.cl), which republishes Banco Central de Chile and SII values, and optionally the official [CMF API](https://api.cmfchile.cl).
+
+## Compared with other packages
+
+If you only need RUTs, smaller single-purpose packages exist and work well. An honest comparison, from their npm pages on 2026-12-04:
+
+|                               | chile-kit `/rut`                                    | [rut.js](https://www.npmjs.com/package/rut.js) | [@fdograph/rut-utilities](https://www.npmjs.com/package/@fdograph/rut-utilities) |
+| ----------------------------- | --------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| Size (gzip)                   | about 0.5 kB for the whole `/rut` module            | one small file                                 | about 0.9 kB                                                                     |
+| TypeScript types              | bundled                                             | none                                           | bundled                                                                          |
+| Module format                 | ESM, `require()` on Node 22.12+                     | CommonJS                                       | CommonJS                                                                         |
+| Validate, clean, format       | yes                                                 | yes                                            | yes                                                                              |
+| Check digit for a body        | `rutCheckDigit`                                     | `getCheckDigit`                                | via its generator                                                                |
+| Format while typing           | `formatRutInput`                                    | no                                             | no                                                                               |
+| Rejects "suspicious" RUTs     | no (use `minBody` against short typos)              | no                                             | yes (`11.111.111-1` style)                                                       |
+| Beyond RUT                    | pesos, IVA, regions, banks, UF, dates, zod, MCP     | no                                             | no                                                                               |
+| Same output on server and client | yes, no runtime ICU or time zone                 | yes                                            | yes                                                                              |
+| Last release                  | 2026                                                | 2021                                           | 2022                                                                             |
+
+Choose a RUT-only package if that is all your app needs and you are happy with its API; both have served Chilean developers for years. Choose chile-kit when you want one maintained, typed toolkit for the rest of the form too.
 
 ## Data freshness
 

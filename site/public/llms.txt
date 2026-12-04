@@ -1,6 +1,6 @@
 # chile-kit
 
-> Chilean stuff for AI agents (and humans): RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero-dependency TypeScript package `chile-kit` (ESM, Node >= 22.12, browsers, Edge) plus an MCP server `chile-kit-mcp`.
+> The toolkit for building software in Chile: RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero-dependency TypeScript package `chile-kit` (ESM, Node >= 22.12, browsers, Edge) plus an MCP server `chile-kit-mcp`.
 
 Install: `npm install chile-kit`. Every module is a subpath export (`chile-kit/rut`, `/clp`, …) and also re-exported from the package root. All functions are pure and synchronous except `/indicators`. Formatters accept `null`/`undefined` and never throw on bad display input.
 
