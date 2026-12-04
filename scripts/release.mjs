@@ -67,9 +67,19 @@ function publish() {
     run("npm", ["publish", tarball, "--registry", "https://npm.pkg.github.com"], github);
   }
 
-  // MCP Registry (GitHub OIDC): mcp/server.json, after npm so the registry can verify the package.
-  run("mcp-publisher", ["login", "github-oidc"], {}, "mcp");
-  run("mcp-publisher", ["publish"], {}, "mcp");
+  // MCP Registry (GitHub OIDC): mcp/server.json. The registry checks that the npm version exists,
+  // and a fresh npm release can take a few minutes to be visible, so retry for up to ~10 minutes.
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      run("mcp-publisher", ["login", "github-oidc"], {}, "mcp"); // fresh short-lived token each try
+      run("mcp-publisher", ["publish"], {}, "mcp");
+      break;
+    } catch (error) {
+      if (attempt === 20) throw error;
+      console.log(`MCP Registry rejected the publish (attempt ${attempt}); retrying in 30 s`);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30_000);
+    }
+  }
 
   // JSR (OIDC) once the package is linked on jsr.io and the JSR_PUBLISH variable is "true".
   if (process.env.JSR_PUBLISH === "true") run("npx", ["-y", "jsr", "publish", "--allow-dirty"]);
