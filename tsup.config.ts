@@ -12,6 +12,7 @@ const modules = [
   "regions",
   "rut",
   "wa",
+  "zod",
 ];
 
 export default defineConfig({
@@ -21,4 +22,5 @@ export default defineConfig({
   clean: true,
   sourcemap: false, // maps would reference ../src, which `files` does not ship
   target: "node22",
+  external: ["zod"], // optional peer dependency, never bundled
 });

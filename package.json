@@ -103,6 +103,10 @@
       "types": "./dist/wa.d.ts",
       "default": "./dist/wa.js"
     },
+    "./zod": {
+      "types": "./dist/zod.d.ts",
+      "default": "./dist/zod.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -129,6 +133,14 @@
     "size": "node scripts/size.mjs",
     "check:data": "node scripts/check-data.mjs"
   },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "zod": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.2",
     "@biomejs/biome": "^2.5.11",
@@ -144,6 +156,7 @@
     "tsup": "^8.5.1",
     "typescript": "^7.0.2",
     "vite": "^8.2.2",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "zod": "^4.6.7"
   }
 }
