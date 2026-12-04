@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Zod schemas</h1>
+<p><code>chile-kit/zod</code> has ready-made <a href="https://zod.dev">zod</a> schemas for Chilean form fields. Each one validates the raw input and outputs the canonical value you store. zod is an optional peer dependency: only this subpath needs it, the rest of chile-kit stays dependency-free.</p>
+<div data-widget="zod"></div>
+<pre><code>npm install chile-kit zod</code></pre>
+<pre><code>import {
+  clpSchema,
+  communeCodeSchema,
+  personRutSchema,
+  phoneSchema,
+  regionCodeSchema,
+  rutSchema,
+} from "chile-kit/zod";
+
+rutSchema.parse("12.345.678-k");      // "12345678K"
+personRutSchema.parse("1-9");         // throws: "RUT inválido" (body under 1.000.000)
+phoneSchema.parse("9 1234 5678");     // "+56912345678"
+clpSchema.parse(9990);                // 9990 (whole, non-negative pesos)
+regionCodeSchema.parse("RM");         // "13"
+communeCodeSchema.parse("nunoa");     // "13120"</code></pre>
+<h2>With react-hook-form</h2>
+<pre><code>"use client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { communeCodeSchema, personRutSchema, phoneSchema, regionCodeSchema } from "chile-kit/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+const checkout = z.object({
+  rut: personRutSchema,
+  phone: phoneSchema,
+  region: regionCodeSchema,
+  commune: communeCodeSchema,
+});
+
+export function Checkout() {
+  const { register, handleSubmit, formState: { errors } } = useForm&lt;
+    z.input&lt;typeof checkout&gt;,
+    unknown,
+    z.output&lt;typeof checkout&gt;
+  &gt;({ resolver: zodResolver(checkout) });
+  return (
+    &lt;form onSubmit={handleSubmit((order) =&gt; console.log(order))}&gt;
+      &lt;input {...register("rut")} placeholder="12.345.678-5" /&gt;
+      {errors.rut &amp;&amp; &lt;p role="alert"&gt;{errors.rut.message}&lt;/p&gt;}
+      {/* phone, region and commune the same way */}
+    &lt;/form&gt;
+  );
+}</code></pre>
+<p>The full form, with region and commune selects and IVA totals: <a href="https://github.com/gvelasquez760/chile-kit/blob/main/examples/next/app/checkout-form.tsx">examples/next/app/checkout-form.tsx</a>.</p>
+<h2>Notes</h2>
+<ul>
+<li><strong>Messages are in Spanish</strong> ("RUT inválido", "Celular chileno inválido", "Comuna inválida"), for forms shown to people in Chile. Customize them with zod's error options.</li>
+<li><strong>Tree-shaking.</strong> Every schema is marked pure: importing <code>rutSchema</code> alone does not ship the communes dataset. CI checks it.</li>
+<li><strong>Text inputs for amounts:</strong> <code>z.coerce.number().pipe(clpSchema)</code>.</li>
+<li>zod 4 or newer.</li>
+</ul>
+    </main>
+    <!--footer-->
+  </body>
+</html>

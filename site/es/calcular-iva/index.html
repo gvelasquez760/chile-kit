@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Calcular IVA en TypeScript</h1>
+<p>El IVA en Chile es 19%. Parece una multiplicación, pero en una boleta o factura los montos son pesos enteros, el redondeo es "mitad hacia arriba" y el IVA se calcula una vez sobre el neto total, no línea por línea. chile-kit hace esa aritmética en enteros exactos.</p>
+<div data-widget="iva"></div>
+<p>Instalación: <code>npm install chile-kit</code> (o <code>pnpm add</code>, <code>yarn add</code>, <code>bun add</code>). Sin dependencias, con tipos, ESM; funciona en Node 22.12+, navegadores, Deno, Bun y Next.js.</p>
+<pre><code>import { grossFromNet, invoiceTotals, ivaFromNet, splitGross } from "chile-kit/iva";
+
+ivaFromNet(10_000);   // 1_900
+grossFromNet(10_000); // 11_900
+splitGross(9_990);    // { net: 8_395, iva: 1_595, gross: 9_990 }: neto + IVA = bruto, siempre
+ivaFromNet(1_050);    // 200, nunca 199 por un 199,4999… de punto flotante
+
+invoiceTotals([
+  { unitPrice: 1_050, quantity: 2 },
+  { unitPrice: 3_800 },
+  { unitPrice: 5_000, exempt: true }, // exento
+]);
+// { lines: [2100, 3800, 5000], net: 5900, exempt: 5000, iva: 1121, total: 12021 }</code></pre>
+<h2>Errores comunes</h2>
+<ul>
+<li><strong><code>Math.round(neto * 0.19)</code>.</strong> <code>1050 * 0.19</code> es <code>199.49999999999997</code> en punto flotante y redondea a 199; el SII espera 200.</li>
+<li><strong>IVA por línea.</strong> Sumar el IVA redondeado de cada línea puede diferir en un peso por línea del IVA del total. <code>invoiceTotals</code> lo calcula una sola vez sobre el neto.</li>
+<li><strong>Precios con IVA incluido.</strong> Para separar un precio de góndola usa <code>splitGross</code>, que garantiza neto + IVA = bruto.</li>
+</ul>
+<p>Los montos deben estar dentro de ±<code>Number.MAX_SAFE_INTEGER</code>; más allá, las funciones lanzan un <code>RangeError</code> en vez de devolver un número equivocado. <a href="/iva/">Referencia completa (inglés)</a>.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

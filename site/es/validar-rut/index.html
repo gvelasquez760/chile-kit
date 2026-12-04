@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Validar RUT en JavaScript</h1>
+<p>Un RUT es válido cuando su dígito verificador coincide con el que da el algoritmo módulo 11 sobre el número. <code>isValidRut</code> acepta cualquier formato (<code>12.345.678-5</code>, <code>12345678-5</code>, <code>123456785</code>, con <code>k</code> o <code>K</code>) y no lanza errores con texto basura.</p>
+<div data-widget="rut"></div>
+<p>Instalación: <code>npm install chile-kit</code> (o <code>pnpm add</code>, <code>yarn add</code>, <code>bun add</code>). Sin dependencias, con tipos, ESM; funciona en Node 22.12+, navegadores, Deno, Bun y Next.js.</p>
+<pre><code>import { formatRut, isValidRut, normalizeRut } from "chile-kit/rut";
+
+isValidRut("12.345.678-5"); // true
+isValidRut("12.345.678-4"); // false: dígito verificador incorrecto
+isValidRut("10.000.013-k"); // true: la K puede venir en minúscula
+isValidRut("00-0");         // false: pasa el módulo 11, pero no existe un RUT de ceros
+
+normalizeRut(" 12.345.678-k "); // "12345678K"   guarda esto
+formatRut("123456785");          // "12.345.678-5" muestra esto</code></pre>
+<h2>Errores comunes</h2>
+<ul>
+<li><strong>Comparar RUT formateados.</strong> <code>"12.345.678-5"</code> y <code>"12345678-5"</code> son el mismo RUT: guarda y compara siempre <code>normalizeRut(rut)</code>.</li>
+<li><strong>Aceptar RUT demasiado cortos.</strong> Uno de cada once textos al azar pasa el módulo 11. Para personas naturales usa <code>isValidRut(rut, { minBody: 1_000_000 })</code>, que rechaza errores de tipeo como <code>"1-9"</code>.</li>
+<li><strong>Creer que valida la existencia.</strong> Es un chequeo de sintaxis: no consulta al SII ni prueba identidad.</li>
+</ul>
+<h2>En un formulario</h2>
+<pre><code>import { personRutSchema } from "chile-kit/zod"; // requiere zod
+
+personRutSchema.parse("12.345.678-5"); // "123456785"
+personRutSchema.safeParse("1-9").success; // false: "RUT inválido"</code></pre>
+<p>Más: <a href="/es/digito-verificador/">calcular el dígito verificador</a> · <a href="/es/formatear-rut-input/">formatear mientras se escribe</a> · <a href="/rut/">referencia completa (inglés)</a>.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

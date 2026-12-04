@@ -118,6 +118,8 @@ On native Windows, wrap `npx` in `cmd /c`: `claude mcp add chile-kit -- cmd /c n
 }
 ```
 
+**Coding agents in your repo:** a Claude Code skill ships in [`skills/chile-kit`](https://github.com/gvelasquez760/chile-kit/tree/main/skills/chile-kit) (copy it to `.claude/skills/chile-kit/`), and [the agents page](https://gvelasquez760.github.io/chile-kit/agents/) has Cursor rules, an AGENTS.md snippet and prompts that work.
+
 Agents that read docs instead of calling tools: [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt), or the whole reference in one file: [llms-full.txt](https://gvelasquez760.github.io/chile-kit/llms-full.txt).
 
 ## En español
@@ -509,18 +511,18 @@ A complete app (cached UF, client RUT form, region and commune selects) lives in
 
 If you only need RUTs, smaller single-purpose packages exist and work well. An honest comparison, from their npm pages on 2026-12-04:
 
-|                               | chile-kit `/rut`                                    | [rut.js](https://www.npmjs.com/package/rut.js) | [@fdograph/rut-utilities](https://www.npmjs.com/package/@fdograph/rut-utilities) |
-| ----------------------------- | --------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------- |
-| Size (gzip)                   | about 0.5 kB for the whole `/rut` module            | one small file                                 | about 0.9 kB                                                                     |
-| TypeScript types              | bundled                                             | none                                           | bundled                                                                          |
-| Module format                 | ESM, `require()` on Node 22.12+                     | CommonJS                                       | CommonJS                                                                         |
-| Validate, clean, format       | yes                                                 | yes                                            | yes                                                                              |
-| Check digit for a body        | `rutCheckDigit`                                     | `getCheckDigit`                                | via its generator                                                                |
-| Format while typing           | `formatRutInput`                                    | no                                             | no                                                                               |
-| Rejects "suspicious" RUTs     | no (use `minBody` against short typos)              | no                                             | yes (`11.111.111-1` style)                                                       |
-| Beyond RUT                    | pesos, IVA, regions, banks, UF, dates, zod, MCP     | no                                             | no                                                                               |
-| Same output on server and client | yes, no runtime ICU or time zone                 | yes                                            | yes                                                                              |
-| Last release                  | 2026                                                | 2021                                           | 2022                                                                             |
+|                                  | chile-kit `/rut`                                | [rut.js](https://www.npmjs.com/package/rut.js) | [@fdograph/rut-utilities](https://www.npmjs.com/package/@fdograph/rut-utilities) |
+| -------------------------------- | ----------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| Size (gzip)                      | about 0.5 kB for the whole `/rut` module        | one small file                                 | about 0.9 kB                                                                     |
+| TypeScript types                 | bundled                                         | none                                           | bundled                                                                          |
+| Module format                    | ESM, `require()` on Node 22.12+                 | CommonJS                                       | CommonJS                                                                         |
+| Validate, clean, format          | yes                                             | yes                                            | yes                                                                              |
+| Check digit for a body           | `rutCheckDigit`                                 | `getCheckDigit`                                | via its generator                                                                |
+| Format while typing              | `formatRutInput`                                | no                                             | no                                                                               |
+| Rejects "suspicious" RUTs        | no (use `minBody` against short typos)          | no                                             | yes (`11.111.111-1` style)                                                       |
+| Beyond RUT                       | pesos, IVA, regions, banks, UF, dates, zod, MCP | no                                             | no                                                                               |
+| Same output on server and client | yes, no runtime ICU or time zone                | yes                                            | yes                                                                              |
+| Last release                     | 2026                                            | 2021                                           | 2022                                                                             |
 
 Choose a RUT-only package if that is all your app needs and you are happy with its API; both have served Chilean developers for years. Choose chile-kit when you want one maintained, typed toolkit for the rest of the form too.
 

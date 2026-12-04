@@ -1,3 +1,8 @@
+/** English or Spanish text, following the page's <html lang>. */
+export function t(en: string, es: string): string {
+  return document.documentElement.lang === "es" ? es : en;
+}
+
 /** Build a widget: a labelled input row plus an <output>, wired to `update`. */
 export function inputWidget(
   root: HTMLElement,

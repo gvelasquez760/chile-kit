@@ -1,5 +1,5 @@
 import { formatRutInput, isValidRut } from "chile-kit/rut";
-import { inputWidget, show } from "./ui";
+import { inputWidget, show, t } from "./ui";
 
 /** Index in `formatted` right after its `count`-th digit or K. */
 function caretAfter(formatted: string, count: number): number {
@@ -14,7 +14,11 @@ function caretAfter(formatted: string, count: number): number {
 export default function rutInput(root: HTMLElement): void {
   inputWidget(
     root,
-    { label: "Type a RUT, digit by digit", value: "", placeholder: "12.345.678-5" },
+    {
+      label: t("Type a RUT, digit by digit", "Escribe un RUT, dígito por dígito"),
+      value: "",
+      placeholder: "12.345.678-5",
+    },
     (_value, output) => {
       const input = root.querySelector("input") as HTMLInputElement;
       const typed = input.value
@@ -25,10 +29,10 @@ export default function rutInput(root: HTMLElement): void {
       if (document.activeElement === input) input.setSelectionRange(caret, caret);
       show(output, [
         input.value.length < 3
-          ? "Keep typing…"
+          ? t("Keep typing…", "Sigue escribiendo…")
           : isValidRut(input.value)
-            ? "✓ valid RUT"
-            : "✗ not valid yet",
+            ? t("✓ valid RUT", "✓ RUT válido")
+            : t("✗ not valid yet", "✗ todavía no es válido"),
         `formatRutInput → ${JSON.stringify(input.value)}`,
       ]);
     },

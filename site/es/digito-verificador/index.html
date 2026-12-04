@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Calcular el dígito verificador de un RUT</h1>
+<p>El dígito verificador (DV) se calcula con el <strong>módulo 11</strong>: se multiplican los dígitos del número, de derecha a izquierda, por 2, 3, 4, 5, 6, 7, 2, 3…; se suma todo y se calcula <code>11 − (suma % 11)</code>. Si el resultado es 11, el DV es <code>0</code>; si es 10, es <code>K</code>.</p>
+<div data-widget="rut-check-digit"></div>
+<p>Instalación: <code>npm install chile-kit</code> (o <code>pnpm add</code>, <code>yarn add</code>, <code>bun add</code>). Sin dependencias, con tipos, ESM; funciona en Node 22.12+, navegadores, Deno, Bun y Next.js.</p>
+<pre><code>import { rutCheckDigit } from "chile-kit/rut";
+
+rutCheckDigit("12.345.678"); // "5"  → 12.345.678-5
+rutCheckDigit(10000013);     // "K"  → 10.000.013-K
+rutCheckDigit("1000013");    // "0"
+rutCheckDigit("abc");        // null: no es un número de RUT</code></pre>
+<h2>El algoritmo, paso a paso</h2>
+<pre><code>// 12.345.678: dígitos de derecha a izquierda × factores 2..7
+// 8×2 + 7×3 + 6×4 + 5×5 + 4×6 + 3×7 + 2×2 + 1×3 = 138
+// 138 % 11 = 6  →  11 − 6 = 5  →  DV = "5"
+function dv(body: string): string {
+  let sum = 0;
+  let factor = 2;
+  for (let i = body.length - 1; i &gt;= 0; i -= 1) {
+    sum += Number(body[i]) * factor;
+    factor = factor === 7 ? 2 : factor + 1;
+  }
+  const r = 11 - (sum % 11);
+  return r === 11 ? "0" : r === 10 ? "K" : String(r);
+}</code></pre>
+<p>La versión de chile-kit hace lo mismo y además rechaza entradas inválidas (letras, más de 9 dígitos, todo ceros) devolviendo <code>null</code> en vez de un DV inventado. Para validar un RUT completo usa <a href="/es/validar-rut/"><code>isValidRut</code></a>.</p>
+<p>Agentes de IA: la herramienta MCP <code>rut_check_digit</code> hace este cálculo. Ver <a href="/mcp/">servidor MCP</a>.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

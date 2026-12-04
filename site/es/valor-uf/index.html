@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Obtener el valor de la UF en Node.js y Next.js</h1>
+<p><code>getIndicator</code> trae la UF, UTM, dólar observado o euro en pesos chilenos con <code>fetch</code>, caché en memoria de una hora, timeout y errores tipados. Fuente por defecto: <a href="https://mindicador.cl">mindicador.cl</a>, gratis y comunitaria (sin SLA). Para producción, agrega la <a href="https://api.cmfchile.cl">API oficial de la CMF</a> como respaldo; su llave es gratis.</p>
+<div data-widget="indicators"></div>
+<p>Instalación: <code>npm install chile-kit</code> (o <code>pnpm add</code>, <code>yarn add</code>, <code>bun add</code>). Sin dependencias, con tipos, ESM; funciona en Node 22.12+, navegadores, Deno, Bun y Next.js.</p>
+<pre><code>import { cmfSource, getIndicator, IndicatorError } from "chile-kit/indicators";
+
+const uf = await getIndicator("uf");
+// { code: "uf", name: "Unidad de fomento (UF)", value: 39643.59, date: "2026-12-04" }
+
+const dolar = await getIndicator("dolar", { date: "2026-12-01" });
+
+// Producción: si mindicador falla, pregunta a la CMF (llave en una variable de entorno)
+const cmf = cmfSource({ apiKey: process.env.CMF_API_KEY ?? "" });
+const ufSegura = await getIndicator("uf", { fallback: cmf, timeoutMs: 5000 });
+
+try {
+  await getIndicator("dolar", { date: "2026-12-05" }); // sábado: no hay dólar nuevo
+} catch (error) {
+  if (error instanceof IndicatorError) console.log(error.reason); // "not-found"
+}</code></pre>
+<h2>En Next.js (App Router)</h2>
+<pre><code>// app/page.tsx: funciona con cacheComponents: true
+import { formatCLP } from "chile-kit/clp";
+import { getIndicator } from "chile-kit/indicators";
+import { cacheLife } from "next/cache";
+
+async function Uf() {
+  "use cache";
+  cacheLife("hours");
+  try {
+    const uf = await getIndicator("uf", { timeoutMs: 5000 });
+    return &lt;p&gt;UF hoy: {formatCLP(uf.value)}&lt;/p&gt;;
+  } catch {
+    return &lt;p&gt;UF no disponible.&lt;/p&gt;; // mindicador caído o lento: el build igual pasa
+  }
+}
+
+export default function Page() {
+  return &lt;Uf /&gt;;
+}</code></pre>
+<ul>
+<li><strong>Fines de semana y feriados</strong> no tienen dólar ni euro nuevo: el error trae <code>reason: "not-found"</code>.</li>
+<li><strong>La llave de la CMF</strong> va en una variable de entorno; chile-kit no la guarda y la oculta en los mensajes de error.</li>
+</ul>
+<p><a href="/indicators/">Referencia completa (inglés)</a>.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

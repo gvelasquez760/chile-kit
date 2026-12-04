@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Regiones y comunas de Chile en JSON</h1>
+<p>Las 16 regiones, 56 provincias y 346 comunas con su código CUT oficial (Decreto 1115 de 2018, que creó los códigos de Ñuble), código ISO 3166-2 y slug sin tildes. Busca, filtra por región y descarga el JSON:</p>
+<div data-widget="regions"></div>
+<p>Instalación: <code>npm install chile-kit</code> (o <code>pnpm add</code>, <code>yarn add</code>, <code>bun add</code>). Sin dependencias, con tipos, ESM; funciona en Node 22.12+, navegadores, Deno, Bun y Next.js.</p>
+<pre><code>import { findCommune, getCommunesByRegion, getRegion, REGIONS, searchCommunes } from "chile-kit/regions";
+
+REGIONS.length;                     // 16, de norte a sur
+getRegion("RM")?.name;              // "Metropolitana de Santiago" (también "13", "CL-RM", "XIII")
+getCommunesByRegion("RM").length;   // 52
+findCommune("nunoa");               // { id: "nunoa", code: "13120", name: "Ñuñoa", provinceCode: "131", regionCode: "13" }
+searchCommunes("conce");            // Concepción, Concón… sin importar tildes ni mayúsculas</code></pre>
+<h2>Selects de región y comuna en React</h2>
+<pre><code>"use client";
+import { getCommunesByRegion, REGIONS } from "chile-kit/regions";
+import { useState } from "react";
+
+export function RegionComuna() {
+  const [region, setRegion] = useState("13");
+  return (
+    &lt;&gt;
+      &lt;select value={region} onChange={(e) =&gt; setRegion(e.target.value)}&gt;
+        {REGIONS.map((r) =&gt; &lt;option key={r.code} value={r.code}&gt;{r.name}&lt;/option&gt;)}
+      &lt;/select&gt;
+      &lt;select name="comuna"&gt;
+        {getCommunesByRegion(region).map((c) =&gt; &lt;option key={c.code} value={c.code}&gt;{c.name}&lt;/option&gt;)}
+      &lt;/select&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+<p>Guarda el código CUT (<code>"13120"</code>), no el nombre: los nombres cambian de tildes y abreviaturas, el código no. Los datos se revisan cada mes contra la fuente oficial. <a href="/regions/">Referencia completa (inglés)</a>.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

@@ -153,6 +153,26 @@ code {
   background: var(--bg-soft);
 }
 
+.lang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.lang:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .top nav a[aria-current="page"] {
   color: var(--accent);
   background: var(--accent-soft);

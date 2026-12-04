@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Validar celulares chilenos</h1>
+<p>La gente escribe su celular de muchas formas: <code>912345678</code>, <code>9 1234 5678</code>, <code>+56 9 1234 5678</code>, <code>56912345678</code>. <code>normalizeChileanPhone</code> las lleva todas a E.164 (<code>+56912345678</code>), el formato que esperan los proveedores de SMS y WhatsApp.</p>
+<div data-widget="phone"></div>
+<p>Instalación: <code>npm install chile-kit</code> (o <code>pnpm add</code>, <code>yarn add</code>, <code>bun add</code>). Sin dependencias, con tipos, ESM; funciona en Node 22.12+, navegadores, Deno, Bun y Next.js.</p>
+<pre><code>import { formatChileanPhone, isValidChileanMobile, normalizeChileanPhone } from "chile-kit/phone";
+import { buildWaLink } from "chile-kit/wa";
+
+normalizeChileanPhone("9 1234 5678"); // "+56912345678"  guarda esto
+formatChileanPhone("+56912345678");   // "+56 9 1234 5678" muestra esto
+isValidChileanMobile("+56 2 2123 4567"); // false: es un teléfono fijo
+buildWaLink("912345678", "Hola!");    // "https://wa.me/56912345678?text=Hola!"</code></pre>
+<pre><code>// En un formulario con zod
+import { phoneSchema } from "chile-kit/zod";
+
+phoneSchema.parse("9 1234 5678"); // "+56912345678"
+phoneSchema.safeParse("22123456").success; // false: "Celular chileno inválido"</code></pre>
+<p>Solo celulares: los fijos devuelven <code>null</code> en <code>normalizeChileanPhone</code>. <a href="/phone/">Referencia completa (inglés)</a>.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>
