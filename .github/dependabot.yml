@@ -17,11 +17,18 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Majors stay out of the groups and arrive as their own PRs, so one breaking bump cannot block the rest.
     groups:
       dev-dependencies:
         dependency-type: development
+        update-types: [minor, patch]
       mcp-runtime:
         dependency-type: production
+        update-types: [minor, patch]
+    ignore:
+      # 15.x needs Node >= 26.13 and is a prerelease; CI runs on Node 22 and 24. Drop once a stable release supports Node 22.
+      - dependency-name: "@semantic-release/release-notes-generator"
+        versions: ["15.x"]
     commit-message:
       prefix: chore
       prefix-development: chore
