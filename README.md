@@ -8,6 +8,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@gvelasquez760/chile-kit)](https://www.npmjs.com/package/@gvelasquez760/chile-kit)
 [![CI](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
+[![coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE)
 [![bundle size](https://img.shields.io/bundlejs/size/@gvelasquez760/chile-kit)](https://bundlejs.com/?q=@gvelasquez760/chile-kit)
 [![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/gvelasquez760/chile-kit/blob/main/package.json)
@@ -385,7 +386,7 @@ A complete app (cached UF, client RUT form, region and commune selects) lives in
 
 ## Data sources and credits
 
-- **Regions, provinces and communes.** The record shape builds on the community dataset [juanbrujo/chile-regiones-comunas](https://github.com/juanbrujo/chile-regiones-comunas) (MIT) by [@juanbrujo](https://github.com/juanbrujo) and its contributors, which grew out of [this 2016 gist](https://gist.github.com/juanbrujo/0fd2f4d126b3ce5a95a7dd1f28b3d8dd). The format with region abbreviations as `id` and accent-free commune slugs comes from Gary Velásquez's 2022 contribution to that gist. Codes (CUT), names and provinces were verified one by one against the official source: [Decreto 1115 (2018)](https://www.bcn.cl/leychile/navegar?idNorma=1123248) of the Ministerio del Interior y Seguridad Pública, which created the Ñuble region codes. Region ids are the [ISO 3166-2:CL](https://www.iso.org/obp/ui/#iso:code:3166:CL) codes.
+- **Regions, provinces and communes.** The record shape builds on the community dataset [juanbrujo/chile-regiones-comunas](https://github.com/juanbrujo/chile-regiones-comunas) (MIT) by [@juanbrujo](https://github.com/juanbrujo) and its contributors, which grew out of [this 2016 gist](https://gist.github.com/juanbrujo/0fd2f4d126b3ce5a95a7dd1f28b3d8dd). The format with region abbreviations as `id` and accent-free commune slugs comes from Gary Velásquez's 2022 contribution to that gist. Codes (CUT), names and provinces were verified one by one against the official source: [Decreto 1115 (2018)](https://www.bcn.cl/leychile/navegar?idNorma=1123248) of the Ministerio del Interior y Seguridad Pública, which created the Ñuble region codes. Region ids are the [ISO 3166-2:CL](https://www.iso.org/obp/ui/#iso:code:3166:CL) codes. CUT codes, names and provinces come from that public, official decree; the community project's MIT notice ships with the package in [THIRD_PARTY_NOTICES.md](https://github.com/gvelasquez760/chile-kit/blob/main/THIRD_PARTY_NOTICES.md).
 - **Banks.** [CMF, Entidades fiscalizadas: Bancos](https://www.cmfchile.cl/portal/principal/623/w4-propertyvalue-29280.html), checked 2026-12-04.
 - **Indicators.** [mindicador.cl](https://mindicador.cl), which republishes Banco Central de Chile and SII values.
 

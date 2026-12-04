@@ -17,7 +17,7 @@
     "./wa": "./src/wa.ts"
   },
   "publish": {
-    "include": ["src/**/*.ts", "README.md", "LICENSE"],
+    "include": ["src/**/*.ts", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"],
     "exclude": ["src/**/*.test.ts"]
   }
 }
