@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { BASE, PAGES, type Page, SITE_URL } from "./pages";
@@ -34,10 +35,14 @@ function head(page: Page): string {
     url,
   };
   return [
+    `<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>`,
     `<title>${escapeHtml(page.title)}</title>`,
     `<meta name="description" content="${escapeHtml(page.description)}">`,
     `<link rel="canonical" href="${url}">`,
     `<link rel="icon" href="${BASE}logo.svg" type="image/svg+xml">`,
+    `<link rel="preconnect" href="https://fonts.googleapis.com">`,
+    `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
+    `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">`,
     `<meta name="theme-color" content="#0039a6">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="chile-kit">`,
@@ -66,19 +71,16 @@ function header(page: Page): string {
       <a class="brand" href="${BASE}"><img src="${BASE}logo.svg" width="28" height="28" alt="">chile-kit</a>
       <nav aria-label="Modules">${links}</nav>
       <div class="top-actions">
-        <a class="gh" href="${REPO}">GitHub</a>
-        <a class="kofi" href="${KOFI}">☕ Support</a>
+        <button class="theme" type="button" aria-label="Toggle dark mode"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+        <a class="icon-link" href="${REPO}" aria-label="chile-kit on GitHub"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="kofi" href="${KOFI}">Support</a>
       </div>
     </header>`;
 }
 
-function footer(page: Page): string {
-  const coffee = page.slug
-    ? `<p class="coffee">Saved you time? <a href="${KOFI}">Buy me a coffee</a> ☕</p>`
-    : "";
-  return `${coffee}
-    <footer>
-      <p>MIT © Gary Velásquez · <a href="${REPO}">Source</a> · <a href="https://www.npmjs.com/package/@gvelasquez760/chile-kit">npm</a> · <a href="${BASE}llms.txt">llms.txt</a> · <a href="${KOFI}">Support on Ko-fi</a></p>
+function footer(): string {
+  return `<footer>
+      <p>MIT © Gary Velásquez · <a href="${REPO}">Source</a> · <a href="https://www.npmjs.com/package/@gvelasquez760/chile-kit">npm</a> · <a href="${BASE}llms.txt">llms.txt</a> · <a href="${BASE}llms-full.txt">llms-full.txt</a></p>
       <p>Regions data builds on <a href="https://github.com/juanbrujo/chile-regiones-comunas">juanbrujo/chile-regiones-comunas</a> (MIT) and its <a href="https://gist.github.com/juanbrujo/0fd2f4d126b3ce5a95a7dd1f28b3d8dd">community gist</a>; codes verified against Decreto 1115 (2018).</p>
     </footer>`;
 }
@@ -93,7 +95,7 @@ function layout(): Plugin {
         .replace(/(href|src)="[/](?!chile-kit[/])/g, `$1="${BASE}`)
         .replace("<!--head-->", head(page))
         .replace("<!--header-->", header(page))
-        .replace("<!--footer-->", footer(page));
+        .replace("<!--footer-->", footer());
     },
     generateBundle() {
       const urls = PAGES.map(
@@ -103,6 +105,15 @@ function layout(): Plugin {
         type: "asset",
         fileName: "sitemap.xml",
         source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      });
+      // llms-full.txt: the complete docs in one plain-text file for LLMs.
+      const read = (path: string) => readFileSync(here(path), "utf8").trim();
+      this.emitFile({
+        type: "asset",
+        fileName: "llms-full.txt",
+        source: [read("public/llms.txt"), read("../README.md"), read("../mcp/README.md")].join(
+          "\n\n---\n\n",
+        ),
       });
     },
   };

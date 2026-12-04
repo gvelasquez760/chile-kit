@@ -32,3 +32,4 @@ MCP server for agents: `npx -y @gvelasquez760/chile-kit-mcp` (stdio). Claude Cod
 - [MCP server](https://gvelasquez760.github.io/chile-kit/mcp/)
 - [Next.js](https://gvelasquez760.github.io/chile-kit/nextjs/)
 - [Source and README](https://github.com/gvelasquez760/chile-kit)
+- [Full docs in one file (llms-full.txt)](https://gvelasquez760.github.io/chile-kit/llms-full.txt)

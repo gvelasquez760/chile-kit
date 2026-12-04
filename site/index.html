@@ -10,17 +10,27 @@
     <!--header-->
     <main>
 <section class="hero">
-  <img src="/logo.svg" alt="chile-kit logo" width="96" height="96">
+  <img class="logo" src="/logo.svg" alt="chile-kit logo" width="104" height="104">
   <h1>chile-kit</h1>
-  <p class="lead">Chilean stuff for AI agents (and humans): RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero deps, typed, MCP-ready.</p>
+  <p class="lead"><strong>Chilean stuff for AI agents (and humans)</strong>: RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero deps, typed, MCP-ready.</p>
   <p class="badges">
-    <img alt="npm version" src="https://img.shields.io/npm/v/@gvelasquez760/chile-kit" height="20">
-    <img alt="CI" src="https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg" height="20">
-    <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue" height="20">
-    <img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-brightgreen" height="20">
+    <img alt="npm version" src="https://img.shields.io/npm/v/@gvelasquez760/chile-kit?color=0039a6" width="80" height="20">
+    <img alt="CI status" src="https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg" width="90" height="20">
+    <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue" width="78" height="20">
+    <img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-brightgreen" width="104" height="20">
+  </p>
+  <p class="cta">
+    <a class="btn primary" href="#install">Get started</a>
+    <a class="btn" href="/regions/">Explore 346 communes</a>
+    <a class="btn" href="/mcp/">MCP for agents</a>
   </p>
 </section>
-<h2>Install</h2>
+<ul class="features">
+  <li><b>Agent-ready</b>An MCP server with 12 tools and an llms.txt, so Claude, Cursor and friends get Chile right.</li>
+  <li><b>Zero dependencies</b>About 270 bytes for <code>formatRut</code>. Tree-shakeable subpaths, <code>sideEffects: false</code>.</li>
+  <li><b>Same bytes everywhere</b>Server, browser and Edge print identical strings: no hydration mismatch.</li>
+</ul>
+<h2 id="install">Install</h2>
 <pre><code>npm install @gvelasquez760/chile-kit
 pnpm add @gvelasquez760/chile-kit
 yarn add @gvelasquez760/chile-kit
@@ -44,16 +54,16 @@ findCommune("nunoa")?.code;          // "13120"
 formatChileDateTime(new Date());     // "04-12-2026 14:05" (Santiago time, on any server)</code></pre>
 <h2>Modules</h2>
 <ul class="grid">
-  <li><a href="/rut/"><strong>/rut</strong>Validate, normalize and format RUTs.</a></li>
-  <li><a href="/clp/"><strong>/clp</strong>Chilean pesos, hydration-safe.</a></li>
-  <li><a href="/iva/"><strong>/iva</strong>19% IVA, invoice totals, SII rounding.</a></li>
-  <li><a href="/phone/"><strong>/phone</strong>Mobiles to E.164 and back.</a></li>
-  <li><a href="/wa/"><strong>/wa</strong>WhatsApp wa.me links.</a></li>
-  <li><a href="/name/"><strong>/name</strong>Title-case person names.</a></li>
-  <li><a href="/date/"><strong>/date</strong>America/Santiago formatting.</a></li>
-  <li><a href="/regions/"><strong>/regions</strong>16 regions, 346 communes, CUT codes.</a></li>
-  <li><a href="/banks/"><strong>/banks</strong>Bank codes for transfers.</a></li>
-  <li><a href="/indicators/"><strong>/indicators</strong>UF, UTM, dólar, euro.</a></li>
+  <li><a href="/rut/"><strong>/rut</strong><span>Validate, normalize and format RUTs.</span></a></li>
+  <li><a href="/clp/"><strong>/clp</strong><span>Chilean pesos, hydration-safe.</span></a></li>
+  <li><a href="/iva/"><strong>/iva</strong><span>19% IVA, invoice totals, SII rounding.</span></a></li>
+  <li><a href="/phone/"><strong>/phone</strong><span>Mobiles to E.164 and back.</span></a></li>
+  <li><a href="/wa/"><strong>/wa</strong><span>WhatsApp wa.me links.</span></a></li>
+  <li><a href="/name/"><strong>/name</strong><span>Title-case person names.</span></a></li>
+  <li><a href="/date/"><strong>/date</strong><span>America/Santiago formatting.</span></a></li>
+  <li><a href="/regions/"><strong>/regions</strong><span>16 regions, 346 communes, CUT codes.</span></a></li>
+  <li><a href="/banks/"><strong>/banks</strong><span>Bank codes for transfers.</span></a></li>
+  <li><a href="/indicators/"><strong>/indicators</strong><span>UF, UTM, dólar, euro.</span></a></li>
 </ul>
 <h2>Design principles</h2>
 <ul>

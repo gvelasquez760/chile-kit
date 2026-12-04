@@ -37,3 +37,17 @@ for (const pre of document.querySelectorAll<HTMLPreElement>("pre")) {
   });
   pre.append(button);
 }
+
+// Light/dark toggle; the choice is remembered (the inline head script applies it before paint).
+document.querySelector(".theme")?.addEventListener("click", () => {
+  const root = document.documentElement;
+  const dark =
+    root.dataset.theme === "dark" ||
+    (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  root.dataset.theme = dark ? "light" : "dark";
+  try {
+    localStorage.setItem("theme", root.dataset.theme);
+  } catch {
+    // storage blocked: the toggle still works for this page view
+  }
+});
