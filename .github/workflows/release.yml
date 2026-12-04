@@ -1,71 +1,51 @@
-# Publishes @gvelasquez760/chile-kit and @gvelasquez760/chile-kit-mcp to npm
-# (with provenance) and to GitHub Packages when a v* tag is pushed, and the core
-# to JSR when the repository variable JSR_PUBLISH is "true" (the JSR package
-# must first be created on jsr.io and linked to this repository). Re-run it
-# by hand (workflow_dispatch) after adding the NPM_TOKEN secret: every step
-# skips a version that is already on its registry, so re-runs are safe.
+# Releases both packages from main with semantic-release (.releaserc.json): the next version comes
+# from the Conventional Commits since the last v* tag. It updates CHANGELOG.md and the manifests,
+# tags, publishes to npm (trusted publishing, OIDC, with provenance), GitHub Packages, the MCP Registry
+# (GitHub OIDC) and, when the JSR_PUBLISH variable is "true", JSR, and writes the GitHub release. Commits that only touch docs,
+# tests, CI or tooling do not release anything.
+#
+# The job runs only when the repository variable RELEASE_ENABLED is "true": set it once both packages
+# have a trusted publisher on npmjs.com, so no release can tag a version that npm then rejects.
 name: Release
 
 on:
   push:
-    tags: ["v*"]
-  workflow_dispatch:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
-  contents: read
-  id-token: write # npm provenance
+  contents: write # tag, release commit, GitHub release
+  issues: write # semantic-release comments on released issues
+  pull-requests: write # and on released pull requests
   packages: write # GitHub Packages
+  id-token: write # npm trusted publishing and provenance, MCP Registry, JSR
 
 jobs:
-  publish:
+  release:
+    if: vars.RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-      GH_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # semantic-release reads every tag and commit
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 24 # npm 11.5+ for trusted publishing
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Versions match
-        run: |
-          v=$(node -p "require('./package.json').version")
-          for f in mcp/package.json jsr.json mcp/server.json; do
-            [ "$(node -p "require('./$f').version")" = "$v" ] || { echo "$f is not at $v"; exit 1; }
-          done
       - run: pnpm run check
-      - run: pnpm run build && pnpm --dir mcp test && pnpm --dir mcp build
-      # Auth goes through npm's env-config channel: pnpm ignores ${VAR} expansion in .npmrc.
-      - name: Publish to npm
-        if: env.NPM_TOKEN != ''
+      - run: pnpm --dir mcp test
+      - name: Install mcp-publisher (MCP Registry CLI)
         run: |
-          for dir in . mcp; do
-            name=$(node -p "require('./$dir/package.json').name")
-            version=$(node -p "require('./$dir/package.json').version")
-            if npm view "$name@$version" version --registry https://registry.npmjs.org >/dev/null 2>&1; then
-              echo "$name@$version already on npm, skipping"
-            else
-              env "npm_config_//registry.npmjs.org/:_authToken=$NPM_TOKEN" \
-                pnpm --dir "$dir" publish --registry https://registry.npmjs.org --provenance --access public --no-git-checks
-            fi
-          done
-      - name: Publish to GitHub Packages
-        run: |
-          for dir in . mcp; do
-            name=$(node -p "require('./$dir/package.json').name")
-            version=$(node -p "require('./$dir/package.json').version")
-            if env "npm_config_//npm.pkg.github.com/:_authToken=$GH_PACKAGES_TOKEN" \
-              npm view "$name@$version" version --registry https://npm.pkg.github.com >/dev/null 2>&1; then
-              echo "$name@$version already on GitHub Packages, skipping"
-            else
-              env "npm_config_//npm.pkg.github.com/:_authToken=$GH_PACKAGES_TOKEN" \
-                pnpm --dir "$dir" publish --registry https://npm.pkg.github.com --no-git-checks
-            fi
-          done
-      - name: Publish to JSR
-        if: vars.JSR_PUBLISH == 'true'
-        run: npx -y jsr publish
+          curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz \
+            | tar -xz mcp-publisher
+          sudo mv mcp-publisher /usr/local/bin/
+      - run: pnpm exec semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JSR_PUBLISH: ${{ vars.JSR_PUBLISH }}

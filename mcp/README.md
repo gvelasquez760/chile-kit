@@ -8,6 +8,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@gvelasquez760/chile-kit-mcp)](https://www.npmjs.com/package/@gvelasquez760/chile-kit-mcp)
 [![CI](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
+[![coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE)
 
 [Docs](https://gvelasquez760.github.io/chile-kit/mcp/) · [chile-kit](https://github.com/gvelasquez760/chile-kit) · [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt)
