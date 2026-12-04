@@ -1,5 +1,9 @@
 node_modules
 dist
+coverage
+.next
+next-env.d.ts
+*.tgz
 .env
 .env.*
-!.env.example
+*.tsbuildinfo
