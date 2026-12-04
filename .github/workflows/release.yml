@@ -11,6 +11,7 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch: # run it once after setting RELEASE_ENABLED, to release what is already merged
 
 concurrency:
   group: release

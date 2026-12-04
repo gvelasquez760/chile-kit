@@ -27,6 +27,14 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Last known values for the indicators page when mindicador.cl is slow or down.
+      # Best effort: without a valid snapshot the page shows a Retry message instead.
+      - name: Snapshot indicators
+        continue-on-error: true
+        run: |
+          curl -fsS --max-time 30 --retry 2 https://mindicador.cl/api -o "$RUNNER_TEMP/indicators.json"
+          node -e 'const d = require(process.argv[1]); if (typeof d.uf?.valor !== "number") process.exit(1)' "$RUNNER_TEMP/indicators.json"
+          mv "$RUNNER_TEMP/indicators.json" site/public/indicators.json
       - run: pnpm --dir site build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

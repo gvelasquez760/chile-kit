@@ -21,7 +21,7 @@ const { uf: u, utm } = await getIndicators(["uf", "utm"]);
 try {
   await getIndicator("dolar", { date: "2026-12-05" });    // a Saturday
 } catch (error) {
-  if (error instanceof IndicatorError) error.reason;       // "not-found" | "network" | "http" | "invalid-response"
+  if (error instanceof IndicatorError) error.reason;       // "not-found" | "network" | "timeout" | "http" | "invalid-response"
 }</code></pre>
 <h2>Caching</h2>
 <pre><code>// Next.js: let the framework cache the request

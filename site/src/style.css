@@ -670,3 +670,31 @@ main > * {
     scroll-behavior: auto !important;
   }
 }
+
+/* Indicators fallback */
+.play .note {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+}
+
+.retry {
+  margin-left: 0.4rem;
+  height: 32px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retry:hover {
+  border-color: var(--accent);
+}
+
+/* Room for the note and a four-row table, so the fallback does not shift the page. */
+[data-widget="indicators"] {
+  min-height: 20rem;
+}

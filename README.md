@@ -337,7 +337,7 @@ const { utm, euro } = await getIndicators(["utm", "euro"]);
 try {
   await getIndicator("dolar", { date: "2026-12-05" }); // a Saturday: no value
 } catch (error) {
-  if (error instanceof IndicatorError) error.reason; // "not-found" | "network" | "http" | "invalid-response"
+  if (error instanceof IndicatorError) error.reason; // "not-found" | "network" | "timeout" | "http" | "invalid-response"
 }
 ```
 
