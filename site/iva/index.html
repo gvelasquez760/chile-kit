@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>IVA</h1>
+<p>Chile's IVA is 19%. Amounts are whole pesos and rounding is half up (half away from zero for credit notes), computed in exact integer arithmetic so 1.050 × 19% is always 200, never 199. On invoices, IVA is computed once on the net total, not per line.</p>
+<div data-widget="iva"></div>
+<pre><code>import { grossFromNet, invoiceTotals, ivaFromNet, splitGross } from "@gvelasquez760/chile-kit/iva";
+
+ivaFromNet(10000);     // 1900
+grossFromNet(10000);   // 11900
+splitGross(9990);      // { net: 8395, iva: 1595, gross: 9990 }  net + iva === gross
+
+invoiceTotals([
+  { unitPrice: 1050, quantity: 2 },
+  { unitPrice: 5000, exempt: true },
+]);
+// { lines: [2100, 5000], net: 2100, exempt: 5000, iva: 399, total: 7499 }</code></pre>
+<p>Every function takes an optional <code>rate</code> (a fraction, default <code>IVA_RATE = 0.19</code>). <code>roundClp</code> rounds any amount to whole pesos.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

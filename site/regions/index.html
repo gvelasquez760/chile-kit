@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Regiones y comunas de Chile</h1>
+<p>All 16 regions, 56 provinces and 346 communes with official CUT codes (Decreto 1115, 2018), ISO 3166-2 codes and URL-safe slugs. Search is accent-insensitive and knows common alternative spellings (La Calera, Llay-Llay, Coihaique).</p>
+<div data-widget="regions"></div>
+<pre><code>import { findCommune, getCommune, getCommunesByRegion, getRegion, REGIONS, searchCommunes } from "@gvelasquez760/chile-kit/regions";
+
+REGIONS.length;                    // 16, north to south
+getRegion("RM");                   // { id: "RM", code: "13", iso: "CL-RM", name: "Metropolitana de Santiago", … }
+getRegion(16)?.name;               // "Ñuble"
+getCommunesByRegion("NB").length;  // 21
+getCommune("13120");               // { id: "nunoa", code: "13120", name: "Ñuñoa", provinceCode: "131", regionCode: "13" }
+findCommune("nunoa")?.code;        // "13120"
+searchCommunes("conce");           // [Concepción]
+searchCommunes("san", { region: "RM", limit: 5 });</code></pre>
+<h2>Data sources and credits</h2>
+<p>The record shape (region <code>id</code> as abbreviation, commune <code>id</code> as accent-free slug) comes from the community dataset <a href="https://github.com/juanbrujo/chile-regiones-comunas">juanbrujo/chile-regiones-comunas</a> (MIT), born in <a href="https://gist.github.com/juanbrujo/0fd2f4d126b3ce5a95a7dd1f28b3d8dd">this 2016 gist</a>; the slug format is Gary Velásquez's 2022 contribution. Codes, names and provinces were verified one by one against <a href="https://www.bcn.cl/leychile/navegar?idNorma=1123248">Decreto 1115 (2018)</a> of the Ministerio del Interior.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

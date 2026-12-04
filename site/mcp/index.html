@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>MCP server for AI agents</h1>
+<p><code>@gvelasquez760/chile-kit-mcp</code> is a stdio <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server that gives agents Chilean tools backed by chile-kit.</p>
+<h2>Claude Code</h2>
+<pre><code>claude mcp add chile-kit -- npx -y @gvelasquez760/chile-kit-mcp</code></pre>
+<h2>Claude Desktop, Cursor and other clients</h2>
+<pre><code>{
+  "mcpServers": {
+    "chile-kit": {
+      "command": "npx",
+      "args": ["-y", "@gvelasquez760/chile-kit-mcp"]
+    }
+  }
+}</code></pre>
+<p>Claude Desktop: <code>claude_desktop_config.json</code>. Cursor: <code>.cursor/mcp.json</code> or <code>~/.cursor/mcp.json</code>.</p>
+<h2>Tools</h2>
+<table>
+<thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>validate_rut</code></td><td>Check a RUT's verifier digit; returns normalized and formatted forms.</td></tr>
+<tr><td><code>format_rut</code></td><td>Format a RUT for display and storage.</td></tr>
+<tr><td><code>format_clp</code></td><td>Format an amount as Chilean pesos.</td></tr>
+<tr><td><code>normalize_phone</code></td><td>Chilean mobile to E.164 and display form.</td></tr>
+<tr><td><code>whatsapp_link</code></td><td>wa.me link with an optional message.</td></tr>
+<tr><td><code>search_communes</code></td><td>Accent-insensitive commune search with CUT codes.</td></tr>
+<tr><td><code>get_region</code></td><td>A region with its provinces and communes, by code or name.</td></tr>
+<tr><td><code>list_banks</code></td><td>Banks with CMF codes and account types.</td></tr>
+<tr><td><code>iva_from_net</code></td><td>IVA and gross from a net amount.</td></tr>
+<tr><td><code>iva_from_gross</code></td><td>Net and IVA inside a gross amount.</td></tr>
+<tr><td><code>get_indicators</code></td><td>Live UF, UTM, dólar and euro.</td></tr>
+<tr><td><code>format_date_chile</code></td><td>Any instant formatted in America/Santiago.</td></tr>
+</tbody>
+</table>
+<p>Agents that read documentation instead: <a href="/llms.txt">llms.txt</a>.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

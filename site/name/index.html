@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Person names</h1>
+<p>Registries deliver names in ALL CAPS, signup forms in lowercase. <code>titleCaseName</code> gives one canonical shape for display and storage: Spanish particles stay lowercase, compounds capitalize per segment, deliberate casing (acronyms, inner caps) survives in mixed-case input.</p>
+<div data-widget="name"></div>
+<pre><code>import { titleCaseName } from "@gvelasquez760/chile-kit/name";
+
+titleCaseName("MARÍA DE LOS ÁNGELES PÉREZ"); // "María de los Ángeles Pérez"
+titleCaseName("bernardo o'higgins");         // "Bernardo O'Higgins"
+titleCaseName("maría-josé  rojas");          // "María-José Rojas"
+titleCaseName("ABC Estética");               // "ABC Estética" (mixed case keeps acronyms)</code></pre>
+    </main>
+    <!--footer-->
+  </body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<section class="hero">
+  <img src="/logo.svg" alt="chile-kit logo" width="96" height="96">
+  <h1>chile-kit</h1>
+  <p class="lead">Chilean stuff for AI agents (and humans): RUT, CLP, IVA, regions and communes, banks, UF/UTM and Santiago dates. Zero deps, typed, MCP-ready.</p>
+  <p class="badges">
+    <img alt="npm version" src="https://img.shields.io/npm/v/@gvelasquez760/chile-kit" height="20">
+    <img alt="CI" src="https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg" height="20">
+    <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue" height="20">
+    <img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-brightgreen" height="20">
+  </p>
+</section>
+<h2>Install</h2>
+<pre><code>npm install @gvelasquez760/chile-kit
+pnpm add @gvelasquez760/chile-kit
+yarn add @gvelasquez760/chile-kit
+bun add @gvelasquez760/chile-kit</code></pre>
+<h2>For AI agents</h2>
+<p>Give Claude, Cursor or any MCP client Chilean superpowers with one command. See <a href="/mcp/">MCP server</a>.</p>
+<pre><code>claude mcp add chile-kit -- npx -y @gvelasquez760/chile-kit-mcp</code></pre>
+<p>Agents reading docs can start at <a href="/llms.txt">llms.txt</a>.</p>
+<h2>Quick start</h2>
+<pre><code>import { isValidRut, formatRut } from "@gvelasquez760/chile-kit/rut";
+import { formatCLP } from "@gvelasquez760/chile-kit/clp";
+import { splitGross } from "@gvelasquez760/chile-kit/iva";
+import { findCommune } from "@gvelasquez760/chile-kit/regions";
+import { formatChileDateTime } from "@gvelasquez760/chile-kit/date";
+
+isValidRut("12.345.678-5");          // true
+formatRut("123456785");              // "12.345.678-5"
+formatCLP(1234567);                  // "$1.234.567"
+splitGross(9990);                    // { net: 8395, iva: 1595, gross: 9990 }
+findCommune("nunoa")?.code;          // "13120"
+formatChileDateTime(new Date());     // "04-12-2026 14:05" (Santiago time, on any server)</code></pre>
+<h2>Modules</h2>
+<ul class="grid">
+  <li><a href="/rut/"><strong>/rut</strong>Validate, normalize and format RUTs.</a></li>
+  <li><a href="/clp/"><strong>/clp</strong>Chilean pesos, hydration-safe.</a></li>
+  <li><a href="/iva/"><strong>/iva</strong>19% IVA, invoice totals, SII rounding.</a></li>
+  <li><a href="/phone/"><strong>/phone</strong>Mobiles to E.164 and back.</a></li>
+  <li><a href="/wa/"><strong>/wa</strong>WhatsApp wa.me links.</a></li>
+  <li><a href="/name/"><strong>/name</strong>Title-case person names.</a></li>
+  <li><a href="/date/"><strong>/date</strong>America/Santiago formatting.</a></li>
+  <li><a href="/regions/"><strong>/regions</strong>16 regions, 346 communes, CUT codes.</a></li>
+  <li><a href="/banks/"><strong>/banks</strong>Bank codes for transfers.</a></li>
+  <li><a href="/indicators/"><strong>/indicators</strong>UF, UTM, dólar, euro.</a></li>
+</ul>
+<h2>Design principles</h2>
+<ul>
+  <li><strong>Zero runtime dependencies.</strong> Nothing to audit, nothing to update.</li>
+  <li><strong>Runs everywhere.</strong> No Node-only APIs: Node, browsers, Next.js Server and Client Components, Edge.</li>
+  <li><strong>Tree-shakeable.</strong> One subpath per module and <code>sideEffects: false</code>; importing <code>formatRut</code> costs about 270 bytes.</li>
+  <li><strong>Same output on server and client.</strong> Formatting never depends on the runtime's ICU data or time zone.</li>
+  <li><strong>Official data.</strong> CUT codes from Decreto 1115 (2018), bank codes from the CMF.</li>
+</ul>
+<h2 lang="es">En español</h2>
+<div lang="es">
+<p>Utilidades chilenas para TypeScript y agentes de IA: <a href="/rut/">validar RUT y dígito verificador</a>, <a href="/clp/">formatear pesos chilenos</a>, <a href="/iva/">calcular IVA</a>, <a href="/regions/">lista de regiones y comunas de Chile con código CUT</a>, <a href="/indicators/">valor UF, UTM y dólar hoy</a>, <a href="/banks/">códigos de bancos</a> y fechas en hora de Santiago.</p>
+</div>
+    </main>
+    <!--footer-->
+  </body>
+</html>

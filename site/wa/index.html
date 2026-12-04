@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>WhatsApp links</h1>
+<p>Build a <code>wa.me</code> chat link from any phone format, with an optional prefilled message. Returns <code>null</code> when there are no digits, so you render no button instead of a broken one.</p>
+<div data-widget="wa"></div>
+<pre><code>import { buildWaLink } from "@gvelasquez760/chile-kit/wa";
+
+buildWaLink("+56 9 1234 5678");                // "https://wa.me/56912345678"
+buildWaLink("912345678", "Hola, ¿sigue disponible?");
+// "https://wa.me/56912345678?text=Hola%2C%20%C2%BFsigue%20disponible%3F"
+buildWaLink("12345678");                       // "https://wa.me/56912345678" (legacy 8 digits)
+buildWaLink("+54 11 1234 5678");               // "https://wa.me/541112345678"
+buildWaLink("sin número");                     // null</code></pre>
+    </main>
+    <!--footer-->
+  </body>
+</html>

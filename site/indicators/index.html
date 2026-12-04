@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>UF, UTM, dólar and euro</h1>
+<p>Live values from <a href="https://mindicador.cl">mindicador.cl</a> (Banco Central and SII data), through the global <code>fetch</code>, with a pluggable cache (default: one hour in memory) and typed errors.</p>
+<div data-widget="indicators"></div>
+<pre><code>import { getIndicator, getIndicators, IndicatorError } from "@gvelasquez760/chile-kit/indicators";
+
+const uf = await getIndicator("uf");                      // { code: "uf", value: 39643.59, date: "2026-12-04", … }
+const usd = await getIndicator("dolar", { date: "2026-12-01" });
+const { uf: u, utm } = await getIndicators(["uf", "utm"]);
+
+try {
+  await getIndicator("dolar", { date: "2026-12-05" });    // a Saturday
+} catch (error) {
+  if (error instanceof IndicatorError) error.reason;       // "not-found" | "network" | "http" | "invalid-response"
+}</code></pre>
+<h2>Caching</h2>
+<pre><code>// Next.js: let the framework cache the request
+await getIndicator("uf", { fetchOptions: { next: { revalidate: 3600 } } });
+
+// Your own cache (Redis, KV…): get/set, sync or async
+await getIndicator("uf", { cache: { get: (k) =&gt; kv.get(k), set: (k, v) =&gt; kv.set(k, v) } });
+
+// No cache
+await getIndicator("uf", { cache: null });</code></pre>
+    </main>
+    <!--footer-->
+  </body>
+</html>

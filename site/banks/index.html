@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Banks in Chile</h1>
+<p>Banks supervised by the CMF with the three-digit code (ex-SBIF) that transfer forms and bulk-payment files use, plus the account types those forms ask for. Source: <a href="https://www.cmfchile.cl/portal/principal/623/w4-propertyvalue-29280.html">CMF, Entidades fiscalizadas</a>.</p>
+<div data-widget="banks"></div>
+<pre><code>import { ACCOUNT_TYPES, BANKS, findBank, getBank } from "@gvelasquez760/chile-kit/banks";
+
+getBank("012")?.shortName;        // "BancoEstado"
+getBank(1)?.name;                 // "Banco de Chile"
+findBank("Banco Edwards")?.code;  // "001" (brand of Banco de Chile)
+ACCOUNT_TYPES.map((t) =&gt; t.label); // ["Cuenta corriente", "Cuenta vista", "CuentaRUT", "Cuenta de ahorro"]</code></pre>
+<p>Cooperatives and prepaid-card issuers that also receive transfers are not banks and are not listed.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

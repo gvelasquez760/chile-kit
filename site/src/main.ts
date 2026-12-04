@@ -1,0 +1,39 @@
+// Live playground widgets. Each page marks a container with data-widget="…";
+// the matching widget is loaded on demand, so pages only ship what they use.
+import "./style.css";
+
+type Widget = (root: HTMLElement) => void | Promise<void>;
+
+const widgets: Record<string, () => Promise<{ default: Widget }>> = {
+  rut: () => import("./widgets/rut"),
+  clp: () => import("./widgets/clp"),
+  iva: () => import("./widgets/iva"),
+  phone: () => import("./widgets/phone"),
+  wa: () => import("./widgets/wa"),
+  name: () => import("./widgets/name"),
+  date: () => import("./widgets/date"),
+  regions: () => import("./widgets/regions"),
+  banks: () => import("./widgets/banks"),
+  indicators: () => import("./widgets/indicators"),
+};
+
+for (const root of document.querySelectorAll<HTMLElement>("[data-widget]")) {
+  const load = widgets[root.dataset.widget ?? ""];
+  if (load) void load().then((module) => module.default(root));
+}
+
+// Copy buttons for code blocks.
+for (const pre of document.querySelectorAll<HTMLPreElement>("pre")) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.textContent = "Copy";
+  button.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(pre.querySelector("code")?.textContent ?? "");
+    button.textContent = "Copied";
+    setTimeout(() => {
+      button.textContent = "Copy";
+    }, 1500);
+  });
+  pre.append(button);
+}

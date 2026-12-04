@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Dates in America/Santiago</h1>
+<p>Servers run in UTC; your users are in Chile. These helpers always format in <code>America/Santiago</code> (daylight saving included), and build every string from fixed es-CL tables, so the server-rendered HTML and the browser produce the same bytes: no hydration mismatch. <code>Intl</code> is only used to convert the instant to Santiago's calendar fields.</p>
+<div data-widget="date"></div>
+<pre><code>import { chileToday, formatChileDate, formatChileDateTime, formatChileTime, toChileISODate } from "@gvelasquez760/chile-kit/date";
+
+const at = "2026-12-05T02:30:00Z";  // 23:30 on Dec 4 in Santiago
+formatChileDate(at);                 // "04-12-2026"
+formatChileDate(at, "medium");       // "4 dic 2026"
+formatChileDate(at, "long");         // "4 de diciembre de 2026"
+formatChileDate(at, "full");         // "viernes, 4 de diciembre de 2026"
+formatChileTime(at);                 // "23:30"
+formatChileDateTime(at, "long");     // "4 de diciembre de 2026, 23:30"
+toChileISODate(at);                  // "2026-12-04"
+chileToday();                        // today's date in Chile, wherever the code runs</code></pre>
+<p>Inputs can be a <code>Date</code>, epoch milliseconds or an ISO string; invalid or nullish input returns <code>""</code>.</p>
+    </main>
+    <!--footer-->
+  </body>
+</html>

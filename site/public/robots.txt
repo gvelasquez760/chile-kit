@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gvelasquez760.github.io/chile-kit/sitemap.xml

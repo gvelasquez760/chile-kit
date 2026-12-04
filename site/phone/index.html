@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--header-->
+    <main>
+<h1>Chilean mobile numbers</h1>
+<p>Normalize any common shape of a Chilean mobile (+56 9 XXXX XXXX) to E.164 for storage, and format it for display. Landlines return <code>null</code>.</p>
+<div data-widget="phone"></div>
+<pre><code>import { formatChileanPhone, isValidChileanMobile, normalizeChileanPhone } from "@gvelasquez760/chile-kit/phone";
+
+normalizeChileanPhone("9 1234 5678");     // "+56912345678"
+normalizeChileanPhone("+56 9 1234 5678"); // "+56912345678"
+normalizeChileanPhone("221234567");       // null (landline)
+formatChileanPhone("56912345678");        // "+56 9 1234 5678"
+isValidChileanMobile("912345678");        // true</code></pre>
+    </main>
+    <!--footer-->
+  </body>
+</html>

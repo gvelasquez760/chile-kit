@@ -1,0 +1,16 @@
+{
+  "name": "chile-kit-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vite": "^8.2.2",
+    "typescript": "^7.0.2",
+    "@types/node": "^26.4.0"
+  }
+}
