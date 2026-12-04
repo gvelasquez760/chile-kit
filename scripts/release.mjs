@@ -2,7 +2,8 @@
 // Both packages always share one version.
 //
 //   node scripts/release.mjs version <x.y.z>  write the version into every manifest
-//   node scripts/release.mjs publish          pack both packages, publish to npm and GitHub Packages, and JSR
+//   node scripts/release.mjs publish          pack both packages, publish to npm and GitHub Packages, then the
+//                                             MCP Registry and JSR
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,8 +12,8 @@ import { join } from "node:path";
 const MANIFESTS = ["package.json", "mcp/package.json", "jsr.json", "mcp/server.json"];
 const PACKAGES = [".", "mcp"]; // core first: the MCP server depends on it
 
-const run = (command, args, env = {}) =>
-  execFileSync(command, args, { stdio: "inherit", env: { ...process.env, ...env } });
+const run = (command, args, env = {}, cwd = ".") =>
+  execFileSync(command, args, { stdio: "inherit", env: { ...process.env, ...env }, cwd });
 
 function setVersion(version) {
   if (!/^\d+\.\d+\.\d+/.test(version)) throw new Error(`Invalid version: ${version}`);
@@ -40,6 +41,10 @@ function publish() {
   for (const tarball of tarballs) {
     run("npm", ["publish", tarball, "--registry", "https://npm.pkg.github.com"], github);
   }
+
+  // MCP Registry (GitHub OIDC): mcp/server.json, after npm so the registry can verify the package.
+  run("mcp-publisher", ["login", "github-oidc"], {}, "mcp");
+  run("mcp-publisher", ["publish"], {}, "mcp");
 
   // JSR (OIDC) once the package is linked on jsr.io and the JSR_PUBLISH variable is "true".
   if (process.env.JSR_PUBLISH === "true") run("npx", ["-y", "jsr", "publish", "--allow-dirty"]);

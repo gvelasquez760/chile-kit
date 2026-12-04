@@ -64,8 +64,9 @@ When a release is due, the workflow:
 1. writes the version into `package.json`, `mcp/package.json`, `jsr.json` and `mcp/server.json`
    (both packages always share one version) and adds the release notes to `CHANGELOG.md`;
 2. commits those files as `chore(release): x.y.z [skip ci]` and tags `vx.y.z`;
-3. publishes both packages to npm (trusted publishing with provenance, no token) and to GitHub Packages, and
-   the core to JSR when the `JSR_PUBLISH` repository variable is `"true"`;
+3. publishes both packages to npm (trusted publishing with provenance, no token) and to GitHub Packages, the
+   MCP server to the [MCP Registry](https://registry.modelcontextprotocol.io) from `mcp/server.json`, and the
+   core to JSR when the `JSR_PUBLISH` repository variable is `"true"`;
 4. creates the GitHub release with the generated notes.
 
 The workflow only runs while the `RELEASE_ENABLED` repository variable is `"true"`; it is set once npm trusted
@@ -74,6 +75,3 @@ publishing is configured for both packages. Do not edit versions or `CHANGELOG.m
 ```sh
 GITHUB_TOKEN=$(gh auth token) pnpm exec semantic-release --dry-run --no-ci
 ```
-
-The MCP Registry entry (`mcp/server.json`) is kept at the same version; publishing it to the registry is a
-manual step with `mcp-publisher`.
