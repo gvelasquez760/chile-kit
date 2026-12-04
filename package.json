@@ -110,7 +110,6 @@
   "sideEffects": false,
   "files": [
     "dist",
-    "CHANGELOG.md",
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
@@ -131,12 +130,10 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.2",
     "@biomejs/biome": "^2.5.11",
-    "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/exec": "^7.1.0",
-    "@semantic-release/git": "^11.0.1",
     "@types/node": "^26.4.0",
     "@vitest/coverage-v8": "^4.1.11",
-    "conventional-changelog-conventionalcommits": "^10.4.1",
+    "conventional-changelog-conventionalcommits": "^9.3.1",
     "dependency-cruiser": "^18.2.0",
     "knip": "^6.33.0",
     "publint": "^0.3.15",

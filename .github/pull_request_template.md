@@ -8,4 +8,4 @@
 - [ ] `pnpm check` passes (100% coverage)
 - [ ] Tests cover the new or changed behavior
 - [ ] Data changes cite their official source
-- [ ] `CHANGELOG.md` has an entry under `Unreleased` for user-facing changes
+- [ ] The title reads well as a release note line (it becomes one after the squash merge)
