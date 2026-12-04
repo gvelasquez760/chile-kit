@@ -384,9 +384,17 @@ describe("1.1.0", () => {
     const c = await connect();
     const net = await call(c, "iva_from_net", { net: 1e308 });
     expect(net.isError).toBe(true);
-    expect(net.text).toContain("at most 1e15");
-    expect((await call(c, "iva_from_gross", { gross: -1e308 })).text).toContain("at least -1e15");
+    expect(net.text).toContain("at most 9007199254740991");
+    expect((await call(c, "iva_from_gross", { gross: -1e308 })).text).toContain(
+      "at least -9007199254740991",
+    );
     expect((await callJson(c, "iva_from_net", { net: 1e15 })).gross).toBe(1.19e15);
+    const overflow = await call(c, "iva_from_net", { net: Number.MAX_SAFE_INTEGER });
+    expect(overflow.isError).toBe(true);
+    expect(overflow.text).toContain("RangeError");
+    expect((await callJson(c, "iva_from_gross", { gross: Number.MAX_SAFE_INTEGER })).gross).toBe(
+      Number.MAX_SAFE_INTEGER,
+    );
   });
 
   it("get_indicators uses the configured source and fallback", async () => {

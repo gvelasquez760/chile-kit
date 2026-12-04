@@ -242,7 +242,7 @@ invoiceTotals([
 // { lines: [2100, 3800, 5000], net: 5900, exempt: 5000, iva: 1121, total: 12021 }
 ```
 
-Rules: amounts are whole pesos; rounding is half up (half away from zero for credit notes); each line is rounded, and IVA is computed once on the net total (per-line IVA can drift a peso per line). Every function takes an optional `rate` (fraction, default `IVA_RATE = 0.19`). `roundClp(n)` rounds any amount to pesos.
+Rules: amounts are whole pesos; rounding is half up (half away from zero for credit notes); each line is rounded, and IVA is computed once on the net total (per-line IVA can drift a peso per line). Every function takes an optional `rate` (fraction, default `IVA_RATE = 0.19`). `roundClp(n)` rounds any amount to pesos. Amounts must stay within ±`Number.MAX_SAFE_INTEGER` (about 9 thousand trillion pesos) so every peso is exact; beyond that, and for `NaN` or `Infinity`, the functions throw a `RangeError` instead of returning a wrong number.
 
 </details>
 

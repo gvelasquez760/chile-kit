@@ -127,3 +127,38 @@ describe("invoice lines", () => {
     expect(invoiceTotals([{ unitPrice: 1_000 }], 0.1).total).toBe(1_100);
   });
 });
+
+describe("amount bounds", () => {
+  const MAX = Number.MAX_SAFE_INTEGER;
+
+  it("throws a clear RangeError beyond Number.MAX_SAFE_INTEGER", () => {
+    expect(() => roundClp(MAX + 2)).toThrow(/out of range/);
+    expect(() => ivaFromNet(1e308)).toThrow(RangeError);
+    expect(() => splitGross(-1e20)).toThrow(/within ±9007199254740991 pesos/);
+    expect(() => grossFromNet(MAX)).toThrow(/Gross amount .* out of range/);
+    expect(() =>
+      invoiceTotals([{ unitPrice: MAX - 10 }, { unitPrice: MAX - 10, exempt: true }]),
+    ).toThrow(/Total .* out of range/);
+  });
+
+  it("stays exact up to the limit, where float products would drift", () => {
+    expect(ivaFromNet(MAX)).toBe(1_711_367_858_400_788);
+    expect(ivaFromNet(-MAX)).toBe(-1_711_367_858_400_788);
+    expect(splitGross(MAX)).toEqual({
+      net: 7_569_075_003_984_026,
+      iva: 1_438_124_250_756_965,
+      gross: MAX,
+    });
+    expect(ivaFromNet(5_000_000_000_001)).toBe(950_000_000_000); // 950000000000.19
+    expect(ivaFromNet(5_000_000_000_003)).toBe(950_000_000_001); // 950000000000.57 // 950000000000.19
+    expect(netFromGross(1_190_000_000_000_000)).toBe(1_000_000_000_000_000);
+  });
+});
+
+describe("roundClp above 1e15", () => {
+  it("keeps every digit and still rounds halves", () => {
+    expect(roundClp(Number.MAX_SAFE_INTEGER)).toBe(Number.MAX_SAFE_INTEGER);
+    expect(roundClp(4_500_000_000_000_000.5)).toBe(4_500_000_000_000_001);
+    expect(roundClp(-1_234_567_890_123_456)).toBe(-1_234_567_890_123_456);
+  });
+});

@@ -69,8 +69,8 @@ Requires Node 22.12 or newer.
 | `search_communes`   | `query`, `region?`, `limit?` (default 10)                                 | `{ communes }` with CUT code, slug and region (unknown region: error)                                      |
 | `get_region`        | `region` (code or number, id, ISO, roman numeral, name or a commune name) | region with provinces and communes                                                                         |
 | `list_banks`        | none                                                                      | `{ banks, accountTypes }` with CMF codes                                                                   |
-| `iva_from_net`      | `net` (up to ±1e15), `rate?`                                              | `{ net, iva, gross }`                                                                                      |
-| `iva_from_gross`    | `gross` (up to ±1e15), `rate?`                                            | `{ net, iva, gross }`                                                                                      |
+| `iva_from_net`      | `net` (within ±`Number.MAX_SAFE_INTEGER`), `rate?`                        | `{ net, iva, gross }`                                                                                      |
+| `iva_from_gross`    | `gross` (within ±`Number.MAX_SAFE_INTEGER`), `rate?`                      | `{ net, iva, gross }`                                                                                      |
 | `get_indicators`    | `codes?` (`uf`, `utm`, `dolar`, `euro`), `date?`                          | `{ values, errors? }`: live values in pesos from mindicador.cl, plus an error per code that did not answer |
 | `format_date_chile` | `date?` (instant or `YYYY-MM-DD`), `style?`                               | date and time in America/Santiago                                                                          |
 

@@ -137,7 +137,11 @@ describe("source and fallback", () => {
     expect(value.value).toBe(39643.59);
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(String(fetch.mock.calls[0]?.[0])).toContain("mindicador.cl");
-    expect(cache.get("uf:latest")).toEqual(value);
+    expect(
+      cache.get(
+        `uf:latest:https://mindicador.cl/api/uf|https://api.cmfchile.cl/api-sbifv3/recursos_api/uf?apikey=***&formato=json`,
+      ),
+    ).toEqual(value);
   });
 
   it("accepts a list of fallbacks and throws the last error when all fail", async () => {
@@ -183,5 +187,38 @@ describe("source and fallback", () => {
       }),
     ).rejects.toThrow(TypeError);
     expect(fetch).toHaveBeenCalledOnce();
+  });
+});
+
+describe("cache keys", () => {
+  it("never serves one source's value to a call that asked for another", async () => {
+    const fetch = vi.fn(async (url: string | URL | Request) =>
+      jsonResponse({
+        nombre: "Unidad de fomento (UF)",
+        serie: [
+          {
+            fecha: "2026-12-04T03:00:00.000Z",
+            valor: String(url).includes("mirror.test") ? 1 : 39643.59,
+          },
+        ],
+      }),
+    );
+    const store = new Map();
+    const cache = {
+      get: (k: string) => store.get(k),
+      set: (k: string, v: unknown) => void store.set(k, v),
+    };
+    const official = await getIndicator("uf", { fetch, cache });
+    const mirror = await getIndicator("uf", { fetch, cache, baseUrl: "https://mirror.test" });
+    const viaSource = await getIndicator("uf", {
+      fetch,
+      cache,
+      source: mindicadorSource({ baseUrl: "https://mirror.test" }),
+    });
+    expect(official.value).toBe(39643.59);
+    expect(mirror.value).toBe(1);
+    expect(viaSource).toBe(mirror); // same source, served from the cache
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect([...store.keys()].every((key) => !key.includes(KEY))).toBe(true);
   });
 });

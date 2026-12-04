@@ -305,13 +305,18 @@ function cacheFor(options: GetIndicatorOptions): IndicatorCache | null {
   return defaultCache;
 }
 
+/** `url` with its API key hidden, for messages and cache keys. */
+function masked(url: string): string {
+  return url.replace(/([?&]apikey=)[^&]*/i, "$1***");
+}
+
 /** GET `url` and parse JSON, mapping every failure to an {@link IndicatorError}. */
 async function requestJson(
   url: string,
   code: IndicatorCode,
   options: GetIndicatorOptions,
 ): Promise<unknown> {
-  const shown = url.replace(/([?&]apikey=)[^&]*/i, "$1***");
+  const shown = masked(url);
   const fetchImpl = options.fetch ?? globalThis.fetch;
   const ms = options.timeoutMs ?? 10_000;
   const request = deadline(ms, options.signal);
@@ -371,15 +376,17 @@ export async function getIndicator(
   const { date } = options;
   if (date !== undefined) checkDate(date);
   const cache = cacheFor(options);
-  const key = `${code}:${date ?? "latest"}`;
-
-  const cached = await cache?.get(key);
-  if (cached) return cached;
-
   const sources = [
     options.source ?? mindicadorSource({ baseUrl: options.baseUrl }),
     ...[options.fallback ?? []].flat(),
   ];
+  // One entry per code, date and chain of sources: a value fetched from one
+  // source (or base URL) is never served to a call that asked for another.
+  const key = `${code}:${date ?? "latest"}:${sources.map((s) => masked(s.url(code, date))).join("|")}`;
+
+  const cached = await cache?.get(key);
+  if (cached) return cached;
+
   let failure: unknown;
   for (const source of sources) {
     try {

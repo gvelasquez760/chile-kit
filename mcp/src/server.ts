@@ -22,6 +22,7 @@ import {
   getIndicator,
   getProvincesByRegion,
   getRegion,
+  grossFromNet,
   INDICATOR_CODES,
   type IndicatorSource,
   type IndicatorValue,
@@ -65,14 +66,14 @@ function failure(message: string): CallToolResult {
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
 const LIVE = { readOnlyHint: true, openWorldHint: true } as const;
 
-/** Largest amount the IVA tools accept: beyond it, results lose peso precision. */
-const MAX_AMOUNT = 1e15;
+/** Largest amount the IVA tools accept, as in chile-kit: beyond it, pesos stop being exact. */
+const MAX_AMOUNT = Number.MAX_SAFE_INTEGER;
 const amount = (what: string) =>
   z
     .number()
-    .min(-MAX_AMOUNT, `${what} must be at least -1e15 pesos`)
-    .max(MAX_AMOUNT, `${what} must be at most 1e15 pesos (one thousand trillion)`)
-    .describe(`${what} in pesos, up to 1e15.`);
+    .min(-MAX_AMOUNT, `${what} must be at least -${MAX_AMOUNT} pesos`)
+    .max(MAX_AMOUNT, `${what} must be at most ${MAX_AMOUNT} pesos (Number.MAX_SAFE_INTEGER)`)
+    .describe(`${what} in pesos, within ±${MAX_AMOUNT}.`);
 
 const nullableString = z.string().nullable();
 const ivaOutput = z.object({ net: z.number(), iva: z.number(), gross: z.number() });
@@ -331,9 +332,15 @@ export function createServer(options: ServerOptions = {}): McpServer {
       outputSchema: ivaOutput.shape,
     },
     ({ net, rate }) => {
-      const iva = ivaFromNet(net, rate);
-      const roundedNet = roundClp(net);
-      return json({ net: roundedNet, iva, gross: roundedNet + iva });
+      try {
+        return json({
+          net: roundClp(net),
+          iva: ivaFromNet(net, rate),
+          gross: grossFromNet(net, rate),
+        });
+      } catch (error) {
+        return failure(String(error)); // RangeError: the gross would pass Number.MAX_SAFE_INTEGER
+      }
     },
   );
 
