@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/assets/logo.svg" alt="chile-kit logo" width="112" height="112">
+<img src="https://gvelasquez760.github.io/chile-kit/logo.svg" alt="chile-kit logo" width="112" height="112">
 
 # chile-kit
 
@@ -8,16 +8,19 @@
 
 [![npm version](https://img.shields.io/npm/v/@gvelasquez760/chile-kit)](https://www.npmjs.com/package/@gvelasquez760/chile-kit)
 [![CI](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
-[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE)
 [![bundle size](https://img.shields.io/bundlejs/size/@gvelasquez760/chile-kit)](https://bundlejs.com/?q=@gvelasquez760/chile-kit)
-[![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](package.json)
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/gvelasquez760)
+[![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/gvelasquez760/chile-kit/blob/main/package.json)
 
-[Docs and playground](https://gvelasquez760.github.io/chile-kit/) · [MCP server](mcp/) · [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt) · [Next.js example](examples/next/)
+[Docs and playground](https://gvelasquez760.github.io/chile-kit/) · [MCP server](https://github.com/gvelasquez760/chile-kit/tree/main/mcp) · [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt) · [Next.js example](https://github.com/gvelasquez760/chile-kit/tree/main/examples/next)
 
 </div>
 
-Every Chilean product ends up writing the same helpers: a RUT validator, a peso formatter, a regions and communes list, a UF fetcher, a date formatter that shows Santiago time on a UTC server. chile-kit is those helpers done once, carefully: typed, tested to 100% coverage, zero dependencies, tree-shakeable by subpath, and identical output on the server and in the browser. It ships with an [MCP server](mcp/) so AI agents get the same tools.
+## Why
+
+- **Done once, carefully.** The helpers every Chilean product rewrites (RUT, pesos, IVA, regions and communes, bank codes, UF, Santiago dates), typed and tested to 100% coverage, with official sources cited for every dataset.
+- **Runs everywhere, renders the same.** Zero dependencies and only web-standard APIs: Node, browsers, Deno, Bun, Next.js Server and Client Components and the Edge runtime, with identical output on the server and in the browser.
+- **Ready for agents.** An [MCP server](https://github.com/gvelasquez760/chile-kit/tree/main/mcp) exposes the same functions as tools, and [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt) / [llms-full.txt](https://gvelasquez760.github.io/chile-kit/llms-full.txt) describe the API for models.
 
 ## Install
 
@@ -32,7 +35,7 @@ ESM only. Node 22.12 or newer, modern browsers, Next.js (Server and Client Compo
 
 ## For AI agents (MCP)
 
-[`@gvelasquez760/chile-kit-mcp`](mcp/) is a stdio MCP server with 12 tools: `validate_rut`, `format_rut`, `format_clp`, `normalize_phone`, `whatsapp_link`, `search_communes`, `get_region`, `list_banks`, `iva_from_net`, `iva_from_gross`, `get_indicators` (live) and `format_date_chile`.
+[`@gvelasquez760/chile-kit-mcp`](https://github.com/gvelasquez760/chile-kit/tree/main/mcp) is a stdio MCP server with 12 tools: `validate_rut`, `format_rut`, `format_clp`, `normalize_phone`, `whatsapp_link`, `search_communes`, `get_region`, `list_banks`, `iva_from_net`, `iva_from_gross`, `get_indicators` (live) and `format_date_chile`.
 
 **Claude Code**
 
@@ -53,7 +56,21 @@ claude mcp add chile-kit -- npx -y @gvelasquez760/chile-kit-mcp
 }
 ```
 
-Agents that read docs instead of calling tools: [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt).
+**VS Code** (`.vscode/mcp.json`)
+
+```json
+{
+  "servers": {
+    "chile-kit": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@gvelasquez760/chile-kit-mcp"]
+    }
+  }
+}
+```
+
+Agents that read docs instead of calling tools: [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt), or the whole reference in one file: [llms-full.txt](https://gvelasquez760.github.io/chile-kit/llms-full.txt).
 
 ## En español
 
@@ -90,20 +107,21 @@ Everything is also exported from the package root (`import { formatRut } from "@
 
 ## Modules
 
-| Subpath                      | What it does                                          |
-| ---------------------------- | ----------------------------------------------------- |
-| [`/rut`](#rut)               | Validate (modulo 11), normalize and format RUTs       |
-| [`/clp`](#clp)               | Format Chilean pesos and numbers, hydration-safe      |
-| [`/iva`](#iva)               | 19% IVA from net or gross, SII-style invoice totals   |
-| [`/phone`](#phone)           | Chilean mobiles to E.164 and display form             |
-| [`/wa`](#wa)                 | WhatsApp `wa.me` links                                |
-| [`/name`](#name)             | Title-case person names                               |
-| [`/date`](#date)             | Dates and times in `America/Santiago`                 |
-| [`/regions`](#regions)       | 16 regions, 56 provinces, 346 communes with CUT codes |
-| [`/banks`](#banks)           | Bank codes (CMF/SBIF) and account types for transfers |
-| [`/indicators`](#indicators) | UF, UTM, dólar observado and euro from mindicador.cl  |
+| Subpath                                                                | What it does                                          |
+| ---------------------------------------------------------------------- | ----------------------------------------------------- |
+| [`/rut`](https://gvelasquez760.github.io/chile-kit/rut/)               | Validate (modulo 11), normalize and format RUTs       |
+| [`/clp`](https://gvelasquez760.github.io/chile-kit/clp/)               | Format Chilean pesos and numbers, hydration-safe      |
+| [`/iva`](https://gvelasquez760.github.io/chile-kit/iva/)               | 19% IVA from net or gross, SII-style invoice totals   |
+| [`/phone`](https://gvelasquez760.github.io/chile-kit/phone/)           | Chilean mobiles to E.164 and display form             |
+| [`/wa`](https://gvelasquez760.github.io/chile-kit/wa/)                 | WhatsApp `wa.me` links                                |
+| [`/name`](https://gvelasquez760.github.io/chile-kit/name/)             | Title-case person names                               |
+| [`/date`](https://gvelasquez760.github.io/chile-kit/date/)             | Dates and times in `America/Santiago`                 |
+| [`/regions`](https://gvelasquez760.github.io/chile-kit/regions/)       | 16 regions, 56 provinces, 346 communes with CUT codes |
+| [`/banks`](https://gvelasquez760.github.io/chile-kit/banks/)           | Bank codes (CMF/SBIF) and account types for transfers |
+| [`/indicators`](https://gvelasquez760.github.io/chile-kit/indicators/) | UF, UTM, dólar observado and euro from mindicador.cl  |
 
-### rut
+<details>
+<summary><strong><code>/rut</code></strong>: Validate, normalize and format RUTs</summary>
 
 ```ts
 import { formatRut, isValidRut, normalizeRut } from "@gvelasquez760/chile-kit/rut";
@@ -119,7 +137,10 @@ formatRut("7"); // "7"             too short to parse: comes back as-is
 
 Syntactic check only (factors 2..7, 10 → K, 11 → 0; body of 1 to 9 digits). It does not query SII.
 
-### clp
+</details>
+
+<details>
+<summary><strong><code>/clp</code></strong>: Format pesos and numbers</summary>
 
 ```ts
 import { fmtClp, fmtNumber, formatCLP, formatNumber } from "@gvelasquez760/chile-kit/clp";
@@ -135,7 +156,10 @@ fmtNumber(undefined); // "—"
 
 Deliberately not built on `Intl.NumberFormat`: its output depends on the runtime's ICU data (Safari spaces the `$` differently), which breaks React hydration. These functions emit the bytes Node's es-CL produces, on every runtime; a test pins that parity.
 
-### iva
+</details>
+
+<details>
+<summary><strong><code>/iva</code></strong>: IVA from net or gross, invoice totals</summary>
 
 ```ts
 import {
@@ -162,7 +186,10 @@ invoiceTotals([
 
 Rules: amounts are whole pesos; rounding is half up (half away from zero for credit notes); each line is rounded, and IVA is computed once on the net total (per-line IVA can drift a peso per line). Every function takes an optional `rate` (fraction, default `IVA_RATE = 0.19`). `roundClp(n)` rounds any amount to pesos.
 
-### phone
+</details>
+
+<details>
+<summary><strong><code>/phone</code></strong>: Chilean mobile numbers</summary>
 
 ```ts
 import {
@@ -179,7 +206,10 @@ formatChileanPhone("not a phone"); // "not a phone" (safe fallback)
 isValidChileanMobile("912345678"); // true
 ```
 
-### wa
+</details>
+
+<details>
+<summary><strong><code>/wa</code></strong>: WhatsApp links</summary>
 
 ```ts
 import { buildWaLink } from "@gvelasquez760/chile-kit/wa";
@@ -192,7 +222,10 @@ buildWaLink("+54 11 1234 5678"); // "https://wa.me/541112345678" (non-Chilean pa
 buildWaLink("sin número"); // null: render no button instead of a broken link
 ```
 
-### name
+</details>
+
+<details>
+<summary><strong><code>/name</code></strong>: Person names</summary>
 
 ```ts
 import { titleCaseName } from "@gvelasquez760/chile-kit/name";
@@ -203,7 +236,10 @@ titleCaseName("  maría-josé   rojas "); // "María-José Rojas"
 titleCaseName("ABC Estética"); // "ABC Estética": mixed-case input keeps acronyms and inner caps
 ```
 
-### date
+</details>
+
+<details>
+<summary><strong><code>/date</code></strong>: Dates in America/Santiago</summary>
 
 ```ts
 import {
@@ -228,7 +264,10 @@ formatChileDate(null); // ""
 
 Always `America/Santiago` (daylight saving included), whatever the server time zone. `Intl` is used only to convert the instant to Santiago's numeric calendar fields; every string is assembled from fixed es-CL tables, so the server-rendered HTML and the browser produce the same bytes. Inputs: `Date`, epoch milliseconds or ISO string.
 
-### regions
+</details>
+
+<details>
+<summary><strong><code>/regions</code></strong>: Regions, provinces and communes</summary>
 
 ```ts
 import {
@@ -259,7 +298,10 @@ searchCommunes("san", { region: "RM", limit: 5 });
 
 Region `id` is the ISO 3166-2 suffix (`RM`, `NB`), `code` the official CUT. `romanNumber` is kept as a secondary field: by law (Ley 21.074) regions are identified by name. The dataset is about 6 KB gzipped and stays out of bundles that do not import `/regions`.
 
-### banks
+</details>
+
+<details>
+<summary><strong><code>/banks</code></strong>: Banks and account types</summary>
 
 ```ts
 import { ACCOUNT_TYPES, BANKS, findBank, getBank } from "@gvelasquez760/chile-kit/banks";
@@ -273,7 +315,10 @@ ACCOUNT_TYPES; // checking "Cuenta corriente", demand "Cuenta vista", rut "Cuent
 
 Banks supervised by the CMF, with the three-digit code (ex-SBIF) transfer forms use. Cooperatives and prepaid-card issuers are not banks and are not listed.
 
-### indicators
+</details>
+
+<details>
+<summary><strong><code>/indicators</code></strong>: UF, UTM, dólar and euro</summary>
 
 ```ts
 import {
@@ -296,6 +341,10 @@ try {
 ```
 
 Options: `date` (`YYYY-MM-DD`), `cache` (any `{ get, set }`, sync or async; default in-memory with a one-hour TTL; `null` disables it; `createMemoryCache(ttlMs)` builds your own), `fetchOptions` (passed straight to `fetch`), `timeoutMs` (default 10 s), `signal`, `fetch`, `baseUrl`. Uses the global `fetch`; no dependencies.
+
+</details>
+
+Full reference with live examples: [docs](https://gvelasquez760.github.io/chile-kit/).
 
 ## Next.js
 
@@ -322,7 +371,7 @@ export function OrderDate({ at }: { at: string }) {
 }
 ```
 
-A complete app (cached UF, client RUT form, region and commune selects) lives in [`examples/next`](examples/next/), and CI builds it on every change. More snippets: [docs/nextjs](https://gvelasquez760.github.io/chile-kit/nextjs/).
+A complete app (cached UF, client RUT form, region and commune selects) lives in [`examples/next`](https://github.com/gvelasquez760/chile-kit/tree/main/examples/next), and CI builds it on every change. More snippets: [docs/nextjs](https://gvelasquez760.github.io/chile-kit/nextjs/).
 
 ## Design principles
 
@@ -342,25 +391,14 @@ A complete app (cached UF, client RUT form, region and commune selects) lives in
 
 ## Contributing
 
-Issues and pull requests are welcome. The repository is a pnpm workspace: the package at the root, the MCP server in [`mcp/`](mcp/), the Next.js example in [`examples/next/`](examples/next/) and the docs site in [`site/`](site/).
-
-```sh
-pnpm install
-pnpm check          # lint + typecheck + knip + dependency-cruiser + tests with coverage
-pnpm build          # dist/ (tsup) + .d.ts (tsc)
-pnpm check:package  # publint + are-the-types-wrong on the packed tarball
-pnpm --dir mcp test
-pnpm --dir site dev # docs site at http://localhost:5173/chile-kit/
-```
-
-Keep the zero-dependency rule, add tests for every behavior (coverage is held at 100%), and cite a source for any data change. Releases: bump the version, add a `CHANGELOG.md` entry and push a `v*` tag; the release workflow publishes to npm (with provenance) and GitHub Packages.
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](https://github.com/gvelasquez760/chile-kit/blob/main/CONTRIBUTING.md) for the setup and the checks, and report security issues privately as described in [SECURITY.md](https://github.com/gvelasquez760/chile-kit/blob/main/SECURITY.md).
 
 ## Support
 
-If chile-kit saves you time, you can buy me a coffee:
+chile-kit is free and MIT-licensed. If it saves you time, you can support its maintenance on Ko-fi:
 
-<a href="https://ko-fi.com/gvelasquez760"><img src="https://storage.ko-fi.com/cdn/kofi3.png?v=6" alt="Buy Me a Coffee at ko-fi.com" height="36"></a>
+<a href="https://ko-fi.com/gvelasquez760"><img src="https://storage.ko-fi.com/cdn/kofi3.png?v=6" alt="Support chile-kit on Ko-fi" height="36"></a>
 
 ## License
 
-[MIT](LICENSE) © Gary Velásquez
+[MIT](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE) © Gary Velásquez

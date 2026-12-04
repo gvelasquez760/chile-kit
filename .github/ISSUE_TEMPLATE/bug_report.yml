@@ -1,0 +1,42 @@
+name: Bug report
+description: Something returns the wrong result, throws or does not build.
+labels: [bug]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - "@gvelasquez760/chile-kit"
+        - "@gvelasquez760/chile-kit-mcp"
+        - Documentation site
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: The smallest code that shows the problem.
+      render: ts
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+      description: What you expected, what you got, and the source for the expected value if it is data (for example a CUT code).
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Runtime and version, framework, operating system.
+      placeholder: "Node 24.1, Next.js 16.5, macOS 26"

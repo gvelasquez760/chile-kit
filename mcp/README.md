@@ -1,13 +1,16 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/gvelasquez760/chile-kit/main/.github/assets/logo.svg" alt="chile-kit logo" width="96" height="96">
+<img src="https://gvelasquez760.github.io/chile-kit/logo.svg" alt="chile-kit logo" width="96" height="96">
 
 # chile-kit-mcp
 
 **MCP server with Chilean stuff for AI agents: validate RUT, format CLP, IVA, regions and communes, banks, live UF/UTM/dólar and Santiago dates.**
 
 [![npm version](https://img.shields.io/npm/v/@gvelasquez760/chile-kit-mcp)](https://www.npmjs.com/package/@gvelasquez760/chile-kit-mcp)
-[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](../LICENSE)
+[![CI](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE)
+
+[Docs](https://gvelasquez760.github.io/chile-kit/mcp/) · [chile-kit](https://github.com/gvelasquez760/chile-kit) · [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt)
 
 </div>
 
@@ -21,12 +24,26 @@ A stdio [Model Context Protocol](https://modelcontextprotocol.io) server built o
 claude mcp add chile-kit -- npx -y @gvelasquez760/chile-kit-mcp
 ```
 
-**Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`.cursor/mcp.json` or `~/.cursor/mcp.json`) and other MCP clients
+**Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`.cursor/mcp.json` or `~/.cursor/mcp.json`) and most other MCP clients
 
 ```json
 {
   "mcpServers": {
     "chile-kit": {
+      "command": "npx",
+      "args": ["-y", "@gvelasquez760/chile-kit-mcp"]
+    }
+  }
+}
+```
+
+**VS Code** (`.vscode/mcp.json`)
+
+```json
+{
+  "servers": {
+    "chile-kit": {
+      "type": "stdio",
       "command": "npx",
       "args": ["-y", "@gvelasquez760/chile-kit-mcp"]
     }
@@ -63,6 +80,10 @@ import { createServer } from "@gvelasquez760/chile-kit-mcp";
 const server = createServer(); // an McpServer: connect it to any transport
 ```
 
+## Support
+
+chile-kit is free and MIT-licensed. If it saves you time, you can support its maintenance on [Ko-fi](https://ko-fi.com/gvelasquez760).
+
 ## License
 
-[MIT](../LICENSE) © Gary Velásquez · [Support on Ko-fi](https://ko-fi.com/gvelasquez760)
+[MIT](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE) © Gary Velásquez
