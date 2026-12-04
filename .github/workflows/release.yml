@@ -39,8 +39,7 @@ jobs:
           node-version: 24 # npm 11.5+ for trusted publishing
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run check
-      - run: pnpm --dir mcp test
+      - run: pnpm run verify # same gate as CI, so a release never runs untested steps
       - name: Install mcp-publisher (MCP Registry CLI)
         run: |
           curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz \

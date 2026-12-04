@@ -1,6 +1,6 @@
-# Quality gate on every push to main and every PR: the package (lint, types,
-# knip, dependency rules, tests with 100% coverage, build, publint + attw), the
-# MCP server, the Next.js example and the docs site.
+# Quality gate on every push to main and every PR: `pnpm run verify` (lint, types, knip,
+# dependency rules, tests with 100% coverage, build, publint + attw, the MCP server, and
+# packing both release tarballs), then the Next.js example and the docs site.
 # engines.node >=22.12 is the consumer floor; the toolchain (pnpm 12) needs 22.13+.
 name: CI
 
@@ -28,11 +28,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run check
-      - run: pnpm run build
-      - run: pnpm run check:package
-      - name: MCP server
-        run: pnpm --dir mcp typecheck && pnpm --dir mcp test && pnpm --dir mcp build
+      # Same gate as the Release workflow: package checks, build, MCP server, and packing both tarballs.
+      - run: pnpm run verify
       - name: Next.js example
         run: pnpm --dir examples/next build
       - name: Docs site
