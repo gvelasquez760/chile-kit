@@ -1,18 +1,24 @@
-# pnpm settings (single-package repo; pnpm 11+ reads settings here).
+# Workspace: the core package lives at the root; the MCP server, the Next.js
+# example and the docs site are members.
+packages:
+  - mcp
+  - examples/*
+  - site
+
+# pnpm settings (pnpm 11+ reads settings here).
 engineStrict: true
 autoInstallPeers: true
 
 # Lifecycle scripts are default-denied in pnpm 11+; esbuild (tsup's engine) is
 # the only dep that needs its postinstall. core-js's postinstall is only a
-# funding banner — denied on purpose.
+# funding banner, denied on purpose.
 allowBuilds:
   core-js: false
   esbuild: true
 
 # dependency-cruiser parses TS through the TypeScript JS API, which typescript@7 (the
-# native compiler) no longer ships — without it the cruise silently sees 0 modules.
-# Declare typescript@6 as ITS dependency (it only `require("typescript")`s optionally,
-# so an override alone has nothing to hook) until it supports 7.
+# native compiler) no longer ships; without it the cruise silently sees 0 modules.
+# Declare typescript@6 as ITS dependency until it supports 7.
 packageExtensions:
   dependency-cruiser:
     dependencies:

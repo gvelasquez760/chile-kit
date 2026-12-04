@@ -1,0 +1,275 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createServer, type ServerOptions } from "./server.js";
+
+let client: Client | undefined;
+
+async function connect(options: ServerOptions = {}): Promise<Client> {
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  await createServer(options).connect(serverTransport);
+  client = new Client({ name: "test", version: "0.0.0" });
+  await client.connect(clientTransport);
+  return client;
+}
+
+afterEach(async () => {
+  await client?.close();
+  client = undefined;
+});
+
+/** Call a tool and parse its JSON text output. */
+async function call(c: Client, name: string, args: Record<string, unknown> = {}) {
+  const result = await c.callTool({ name, arguments: args });
+  const [first] = result.content as { type: string; text: string }[];
+  return { isError: result.isError === true, text: first?.text ?? "" };
+}
+
+async function callJson(c: Client, name: string, args: Record<string, unknown> = {}) {
+  const { isError, text } = await call(c, name, args);
+  expect(isError).toBe(false);
+  return JSON.parse(text);
+}
+
+const TOOLS = [
+  "validate_rut",
+  "format_rut",
+  "format_clp",
+  "normalize_phone",
+  "whatsapp_link",
+  "search_communes",
+  "get_region",
+  "list_banks",
+  "iva_from_net",
+  "iva_from_gross",
+  "get_indicators",
+  "format_date_chile",
+];
+
+describe("server", () => {
+  it("lists every tool with a description and an input schema", async () => {
+    const c = await connect();
+    const { tools } = await c.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual([...TOOLS].sort());
+    for (const tool of tools) {
+      expect(tool.description?.length).toBeGreaterThan(30);
+      expect(tool.inputSchema.type).toBe("object");
+    }
+  });
+
+  it("identifies itself", async () => {
+    const c = await connect();
+    expect(c.getServerVersion()).toMatchObject({ name: "chile-kit", version: "1.0.0" });
+  });
+
+  it("rejects invalid input before running a tool", async () => {
+    const c = await connect();
+    const { isError, text } = await call(c, "format_clp", { amount: "mucho" });
+    expect(isError).toBe(true);
+    expect(text).toMatch(/amount/);
+  });
+});
+
+describe("rut tools", () => {
+  it("validate_rut", async () => {
+    const c = await connect();
+    expect(await callJson(c, "validate_rut", { rut: "12.345.678-5" })).toEqual({
+      valid: true,
+      normalized: "123456785",
+      formatted: "12.345.678-5",
+    });
+    expect(await callJson(c, "validate_rut", { rut: "12345678-9" })).toMatchObject({
+      valid: false,
+      formatted: null,
+    });
+  });
+
+  it("format_rut", async () => {
+    const c = await connect();
+    expect(await callJson(c, "format_rut", { rut: "10000013k" })).toEqual({
+      formatted: "10.000.013-K",
+      normalized: "10000013K",
+      valid: true,
+    });
+  });
+});
+
+describe("money tools", () => {
+  it("format_clp", async () => {
+    const c = await connect();
+    expect(await callJson(c, "format_clp", { amount: 1234567 })).toEqual({
+      formatted: "$1.234.567",
+    });
+  });
+
+  it("iva_from_net", async () => {
+    const c = await connect();
+    expect(await callJson(c, "iva_from_net", { net: 10000 })).toEqual({
+      net: 10000,
+      iva: 1900,
+      gross: 11900,
+    });
+    expect(await callJson(c, "iva_from_net", { net: 1049.6, rate: 0.1 })).toEqual({
+      net: 1050,
+      iva: 105,
+      gross: 1155,
+    });
+  });
+
+  it("iva_from_gross", async () => {
+    const c = await connect();
+    expect(await callJson(c, "iva_from_gross", { gross: 9990 })).toEqual({
+      net: 8395,
+      iva: 1595,
+      gross: 9990,
+    });
+    const { isError } = await call(c, "iva_from_gross", { gross: 100, rate: 1.5 });
+    expect(isError).toBe(true);
+  });
+});
+
+describe("phone tools", () => {
+  it("normalize_phone", async () => {
+    const c = await connect();
+    expect(await callJson(c, "normalize_phone", { phone: "9 1234 5678" })).toEqual({
+      valid: true,
+      e164: "+56912345678",
+      display: "+56 9 1234 5678",
+    });
+    expect(await callJson(c, "normalize_phone", { phone: "221234567" })).toEqual({
+      valid: false,
+      e164: null,
+      display: null,
+    });
+  });
+
+  it("whatsapp_link", async () => {
+    const c = await connect();
+    expect(await callJson(c, "whatsapp_link", { phone: "912345678", text: "Hola" })).toEqual({
+      url: "https://wa.me/56912345678?text=Hola",
+    });
+    expect(await callJson(c, "whatsapp_link", { phone: "sin número" })).toEqual({ url: null });
+  });
+});
+
+describe("geography tools", () => {
+  it("search_communes is accent-insensitive and adds the region name", async () => {
+    const c = await connect();
+    const [nunoa] = await callJson(c, "search_communes", { query: "nunoa" });
+    expect(nunoa).toMatchObject({
+      code: "13120",
+      name: "Ñuñoa",
+      id: "nunoa",
+      region: "Metropolitana de Santiago",
+    });
+  });
+
+  it("search_communes filters by region and limits (default 10)", async () => {
+    const c = await connect();
+    expect(await callJson(c, "search_communes", { query: "a" })).toHaveLength(10);
+    const rm = await callJson(c, "search_communes", { query: "san", region: "RM", limit: 3 });
+    expect(rm).toHaveLength(3);
+    expect(rm.every((x: { regionCode: string }) => x.regionCode === "13")).toBe(true);
+  });
+
+  it("get_region by code, name or commune", async () => {
+    const c = await connect();
+    const nb = await callJson(c, "get_region", { region: "16" });
+    expect(nb).toMatchObject({ found: true, id: "NB", name: "Ñuble", iso: "CL-NB" });
+    expect(nb.provinces).toHaveLength(3);
+    expect(nb.communes).toHaveLength(21);
+    expect(await callJson(c, "get_region", { region: "Región del Biobío" })).toMatchObject({
+      id: "BI",
+    });
+    expect(await callJson(c, "get_region", { region: "Valdivia" })).toMatchObject({ id: "LR" });
+  });
+
+  it("get_region lists valid regions when nothing matches", async () => {
+    const c = await connect();
+    const miss = await callJson(c, "get_region", { region: "Narnia" });
+    expect(miss.found).toBe(false);
+    expect(miss.regions).toHaveLength(16);
+  });
+
+  it("list_banks", async () => {
+    const c = await connect();
+    const { banks, accountTypes } = await callJson(c, "list_banks");
+    expect(banks.find((b: { code: string }) => b.code === "012").shortName).toBe("BancoEstado");
+    expect(accountTypes).toHaveLength(4);
+  });
+});
+
+describe("get_indicators", () => {
+  const body = {
+    nombre: "Unidad de fomento (UF)",
+    serie: [{ fecha: "2026-12-04T03:00:00.000Z", valor: 39643.59 }],
+  };
+
+  it("returns live values through the injected fetch", async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify(body)));
+    const c = await connect({ fetch });
+    const result = await callJson(c, "get_indicators", { codes: ["uf"], date: "2026-12-04" });
+    expect(result).toEqual({
+      uf: { code: "uf", name: "Unidad de fomento (UF)", value: 39643.59, date: "2026-12-04" },
+    });
+    expect(fetch).toHaveBeenCalledWith(
+      "https://mindicador.cl/api/uf/04-12-2026",
+      expect.anything(),
+    );
+  });
+
+  it("fetches all four by default", async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify(body)));
+    const c = await connect({ fetch });
+    const result = await callJson(c, "get_indicators", { date: "2026-12-03" });
+    expect(Object.keys(result)).toEqual(["uf", "utm", "dolar", "euro"]);
+  });
+
+  it("reports API failures as tool errors", async () => {
+    const fetch = vi.fn(async () => new Response("down", { status: 503 }));
+    const c = await connect({ fetch });
+    const { isError, text } = await call(c, "get_indicators", {
+      codes: ["dolar"],
+      date: "2026-12-02",
+    });
+    expect(isError).toBe(true);
+    expect(text).toContain("IndicatorError");
+  });
+
+  it("reports impossible dates as tool errors", async () => {
+    const c = await connect({ fetch: vi.fn() });
+    const { isError, text } = await call(c, "get_indicators", { date: "2026-02-30" });
+    expect(isError).toBe(true);
+    expect(text).toContain("RangeError");
+  });
+});
+
+describe("format_date_chile", () => {
+  it("formats in America/Santiago", async () => {
+    const c = await connect();
+    expect(await callJson(c, "format_date_chile", { date: "2026-12-05T02:30:00Z" })).toEqual({
+      timeZone: "America/Santiago",
+      isoDate: "2026-12-04",
+      date: "4 de diciembre de 2026",
+      time: "23:30",
+      dateTime: "4 de diciembre de 2026, 23:30",
+    });
+  });
+
+  it("accepts epoch milliseconds, styles and defaults to now", async () => {
+    const c = await connect();
+    const epoch = String(Date.parse("2026-12-04T17:05:00Z"));
+    expect(await callJson(c, "format_date_chile", { date: epoch, style: "short" })).toMatchObject({
+      date: "04-12-2026",
+      dateTime: "04-12-2026 14:05",
+    });
+    const now = await callJson(c, "format_date_chile");
+    expect(now.isoDate).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
+  });
+
+  it("reports invalid dates as tool errors", async () => {
+    const c = await connect();
+    const { isError } = await call(c, "format_date_chile", { date: "yesterday-ish" });
+    expect(isError).toBe(true);
+  });
+});

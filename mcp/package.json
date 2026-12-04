@@ -1,0 +1,84 @@
+{
+  "name": "@gvelasquez760/chile-kit-mcp",
+  "version": "1.0.0",
+  "description": "MCP server with Chilean stuff for AI agents: validate RUT, format CLP, IVA, regions and communes, banks, live UF/UTM/dólar and Santiago dates. Built on chile-kit.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Gary Velásquez (https://github.com/gvelasquez760)",
+  "funding": {
+    "type": "ko-fi",
+    "url": "https://ko-fi.com/gvelasquez760"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "ai",
+    "agents",
+    "ai agents",
+    "llm",
+    "claude",
+    "cursor",
+    "chile",
+    "rut",
+    "validar rut",
+    "clp",
+    "iva",
+    "comunas",
+    "regiones",
+    "uf",
+    "utm",
+    "mindicador",
+    "bancos chile"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gvelasquez760/chile-kit.git",
+    "directory": "mcp"
+  },
+  "homepage": "https://github.com/gvelasquez760/chile-kit/tree/main/mcp#readme",
+  "bugs": {
+    "url": "https://github.com/gvelasquez760/chile-kit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "chile-kit-mcp": "./dist/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/server.d.ts",
+  "sideEffects": [
+    "./dist/index.js"
+  ],
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@gvelasquez760/chile-kit": "workspace:^",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.4.0",
+    "@vitest/coverage-v8": "^4.1.11",
+    "tsup": "^8.5.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11"
+  }
+}
