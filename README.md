@@ -551,6 +551,8 @@ chile-kit is free and MIT-licensed. If it saves you time, you can support its ma
 
 <a href="https://ko-fi.com/gvelasquez760"><img src="https://storage.ko-fi.com/cdn/kofi3.png?v=6" alt="Support chile-kit on Ko-fi" height="36"></a>
 
+Made by [Gary Velásquez](https://github.com/gvelasquez760).
+
 ## License
 
 [MIT](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE) © Gary Velásquez

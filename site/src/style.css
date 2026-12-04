@@ -734,3 +734,10 @@ main > * {
 [data-widget="indicators"] {
   min-height: 20rem;
 }
+
+.support-card .author {
+  flex-basis: 100%;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

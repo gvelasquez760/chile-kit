@@ -106,6 +106,8 @@ const server = createServer(); // an McpServer: connect it to any transport
 
 chile-kit is free and MIT-licensed. If it saves you time, you can support its maintenance on [Ko-fi](https://ko-fi.com/gvelasquez760).
 
+Made by [Gary Velásquez](https://github.com/gvelasquez760).
+
 ## License
 
 [MIT](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE) © Gary Velásquez
