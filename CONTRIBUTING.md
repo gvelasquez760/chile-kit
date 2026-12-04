@@ -47,4 +47,33 @@ CI runs all of them on Node 22 and 24. A pull request needs a green CI to be mer
 
 ## Releases
 
-Maintainers bump the version in `package.json`, `mcp/package.json`, `jsr.json` and `mcp/server.json`, add a `CHANGELOG.md` entry, and push a `v*` tag. The release workflow publishes to npm with provenance and to GitHub Packages.
+Releases are automatic. Every push to `main` runs the [Release workflow](.github/workflows/release.yml), where
+[semantic-release](https://github.com/semantic-release/semantic-release) reads the Conventional Commits since
+the last `v*` tag and decides the next version. Because pull requests are squash-merged, the pull request
+title is the commit that counts.
+
+| Commit                                                      | Release    | Example       |
+| ----------------------------------------------------------- | ---------- | ------------- |
+| `fix: ...`, `perf: ...`                                     | Patch      | 1.0.0 → 1.0.1 |
+| `feat: ...`                                                 | Minor      | 1.0.0 → 1.1.0 |
+| `feat!: ...`, `fix!: ...` or a `BREAKING CHANGE:` footer    | Major      | 1.0.0 → 2.0.0 |
+| `docs`, `test`, `ci`, `build`, `chore`, `refactor`, `style` | No release |               |
+
+When a release is due, the workflow:
+
+1. writes the version into `package.json`, `mcp/package.json`, `jsr.json` and `mcp/server.json`
+   (both packages always share one version) and adds the release notes to `CHANGELOG.md`;
+2. commits those files as `chore(release): x.y.z [skip ci]` and tags `vx.y.z`;
+3. publishes both packages to npm (trusted publishing with provenance, no token) and to GitHub Packages, and
+   the core to JSR when the `JSR_PUBLISH` repository variable is `"true"`;
+4. creates the GitHub release with the generated notes.
+
+The workflow only runs while the `RELEASE_ENABLED` repository variable is `"true"`; it is set once npm trusted
+publishing is configured for both packages. Do not edit versions or `CHANGELOG.md` by hand. To preview the next version locally:
+
+```sh
+GITHUB_TOKEN=$(gh auth token) pnpm exec semantic-release --dry-run --no-ci
+```
+
+The MCP Registry entry (`mcp/server.json`) is kept at the same version; publishing it to the registry is a
+manual step with `mcp-publisher`.
