@@ -55,7 +55,8 @@ function npmLinks(html: string): string {
     .replace(/<code>[\s\S]*?<\/code>/g, (code) =>
       code.replace(
         install,
-        (_, cmd: string, name: PackageName) => `${cmd}<a class="pkg" href="${npmUrl(name)}">${name}</a>`,
+        (_, cmd: string, name: PackageName) =>
+          `${cmd}<a class="pkg" href="${npmUrl(name)}">${name}</a>`,
       ),
     );
 }
