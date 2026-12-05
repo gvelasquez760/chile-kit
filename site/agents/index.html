@@ -37,7 +37,7 @@ Use the chile-kit package for anything Chilean; do not hand-write these helpers.
 Docs: https://gvelasquez760.github.io/chile-kit/llms-full.txt</code></pre>
 <p><strong>Any agent with an AGENTS.md:</strong> paste the same bullet list into it.</p>
 <h2>3. Give the agent tools</h2>
-<p>The <a href="/mcp/">MCP server</a> exposes 13 tools (validate a RUT, compute a check digit, IVA, communes, banks, live UF…), each with an output schema:</p>
+<p>The <a href="/mcp/">MCP server</a> (<a href="npm:chile-kit-mcp">chile-kit-mcp on npm</a>, also on the <a href="mcp-registry:">MCP Registry</a>) exposes 13 tools (validate a RUT, compute a check digit, IVA, communes, banks, live UF…), each with an output schema:</p>
 <pre><code>claude mcp add chile-kit -- npx -y chile-kit-mcp</code></pre>
 <h2>Prompts that work</h2>
 <ul>

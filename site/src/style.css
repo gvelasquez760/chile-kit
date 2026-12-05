@@ -209,6 +209,46 @@ code {
   transform: translateY(-1px);
 }
 
+/* npm: icon plus label; the label hides on narrow screens (the aria-label stays). */
+.npm-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 40px;
+  padding: 0 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.npm-link:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.npm-link svg {
+  color: #cb3837;
+}
+
+@media (max-width: 480px) {
+  .npm-link {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .npm-link span {
+    display: none;
+  }
+}
+
 /* Ko-fi: brand color with dark text, which keeps WCAG AA contrast. */
 .kofi {
   display: inline-flex;
@@ -238,7 +278,8 @@ code {
   .top nav {
     order: 0;
     width: auto;
-    justify-content: center;
+    /* "safe": when the links overflow, scroll from the first one instead of clipping it. */
+    justify-content: safe center;
     flex: 1;
   }
 
@@ -406,6 +447,17 @@ pre {
   font-size: 0.86rem;
   line-height: 1.6;
   box-shadow: var(--shadow);
+}
+
+/* Package names in install commands link to npm. */
+.pkg {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+main > .badges {
+  justify-content: flex-start;
 }
 
 .copy {
