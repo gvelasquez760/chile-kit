@@ -4,6 +4,15 @@
 export const SITE_URL = "https://gvelasquez760.github.io/chile-kit/";
 export const BASE = "/chile-kit/";
 
+/** The published npm packages; every npm link and badge on the site is built from these names. */
+export const PACKAGES = ["chile-kit", "chile-kit-mcp"] as const;
+export type PackageName = (typeof PACKAGES)[number];
+export const npmUrl = (name: PackageName) => `https://www.npmjs.com/package/${name}`;
+
+/** The MCP server's name on the official MCP Registry (mcp/server.json). */
+export const MCP_REGISTRY_NAME = "io.github.gvelasquez760/chile-kit";
+export const MCP_REGISTRY_URL = `https://registry.modelcontextprotocol.io/v0/servers?search=${MCP_REGISTRY_NAME}`;
+
 export interface Page {
   /** URL segment; "" is the home page. */
   readonly slug: string;
