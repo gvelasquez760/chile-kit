@@ -10,7 +10,7 @@ export type PackageName = (typeof PACKAGES)[number];
 export const npmUrl = (name: PackageName) => `https://www.npmjs.com/package/${name}`;
 
 /** The MCP server's name on the official MCP Registry (mcp/server.json). */
-export const MCP_REGISTRY_NAME = "io.github.gvelasquez760/chile-kit";
+const MCP_REGISTRY_NAME = "io.github.gvelasquez760/chile-kit";
 export const MCP_REGISTRY_URL = `https://registry.modelcontextprotocol.io/v0/servers?search=${MCP_REGISTRY_NAME}`;
 
 export interface Page {
