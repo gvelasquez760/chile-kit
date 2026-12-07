@@ -7,6 +7,7 @@
 **The toolkit for building software in Chile: RUT, pesos, IVA, regions and communes, banks, UF/UTM and Santiago dates. Typed, zero dependencies, with an MCP server for AI agents.**
 
 [![npm version](https://img.shields.io/npm/v/chile-kit)](https://www.npmjs.com/package/chile-kit)
+[![npm downloads](https://img.shields.io/npm/dm/chile-kit)](https://www.npmjs.com/package/chile-kit)
 [![CI](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
 [![coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE)
@@ -17,6 +18,21 @@
 [Docs and playground](https://gvelasquez760.github.io/chile-kit/) · [MCP server](https://github.com/gvelasquez760/chile-kit/tree/main/mcp) · [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt) · [Next.js example](https://github.com/gvelasquez760/chile-kit/tree/main/examples/next)
 
 </div>
+
+```sh
+npm install chile-kit
+```
+
+```ts
+import { formatCLP, formatRut, isValidRut, splitGross } from "chile-kit";
+
+isValidRut("12.345.678-5"); // true
+formatRut("123456785"); // "12.345.678-5"
+formatCLP(1234567); // "$1.234.567"
+splitGross(9990); // { net: 8395, iva: 1595, gross: 9990 }
+```
+
+Validar RUT, formatear pesos chilenos, calcular IVA y más: [en español](#en-español).
 
 ## Why
 
