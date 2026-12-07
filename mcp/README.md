@@ -7,6 +7,7 @@
 **MCP server with Chilean stuff for AI agents: validate RUT, format CLP, IVA, regions and communes, banks, live UF/UTM/dólar and Santiago dates.**
 
 [![npm version](https://img.shields.io/npm/v/chile-kit-mcp)](https://www.npmjs.com/package/chile-kit-mcp)
+[![npm downloads](https://img.shields.io/npm/dm/chile-kit-mcp)](https://www.npmjs.com/package/chile-kit-mcp)
 [![CI](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
 [![coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/gvelasquez760/chile-kit/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gvelasquez760/chile-kit/blob/main/LICENSE)
