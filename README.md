@@ -14,6 +14,7 @@
 [![bundle size](https://img.shields.io/bundlejs/size/chile-kit)](https://bundlejs.com/?q=chile-kit)
 [![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/gvelasquez760/chile-kit/blob/main/package.json)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/gvelasquez760/chile-kit/badge)](https://scorecard.dev/viewer/?uri=github.com/gvelasquez760/chile-kit)
+[![chile-kit MCP server](https://glama.ai/mcp/servers/gvelasquez760/chile-kit/badges/score.svg)](https://glama.ai/mcp/servers/gvelasquez760/chile-kit)
 
 [Docs and playground](https://gvelasquez760.github.io/chile-kit/) · [MCP server](https://github.com/gvelasquez760/chile-kit/tree/main/mcp) · [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt) · [Next.js example](https://github.com/gvelasquez760/chile-kit/tree/main/examples/next)
 
