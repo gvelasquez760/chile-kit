@@ -1,34 +1,35 @@
-# Quality gate on every push to main and every PR: `pnpm run verify` (lint, types, knip,
-# dependency rules, tests with 100% coverage, build, publint + attw, the MCP server, and
-# packing both release tarballs), then the Next.js example and the docs site.
-# engines.node >=22.12 is the consumer floor; the toolchain (pnpm 12) needs 22.13+.
+# The same file in every repo. The checks live in the `verify` script of package.json, so this
+# file and a local run never differ. Every pull request runs it; on main, release.yml runs the
+# same script before it releases.
 name: CI
 
-on:
-  push:
-    branches: [main]
-  pull_request:
+on: pull_request
 
 permissions:
   contents: read
+
+# A newer push to the same branch cancels the run it replaces.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The published package promises Node 22.12+. Branch protection requires "check (22)" and
+    # "check (24)" by name: change both together.
     strategy:
       matrix:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v7
-      # No `version:`: action-setup reads the pinned pnpm from package.json#packageManager.
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      # pnpm from `packageManager`, Node from the matrix, then a frozen install.
+      - uses: pnpm/setup@v3
         with:
-          node-version: ${{ matrix.node }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # Same gate as the Release workflow: package checks, build, MCP server, and packing both tarballs.
+          runtime: node@${{ matrix.node }}
+          cache: true
+          require-lockfile: true
       - run: pnpm run verify
       - name: Next.js example
         run: pnpm --dir examples/next build
