@@ -54,14 +54,15 @@ jobs:
       PR_URL: ${{ github.event.pull_request.html_url }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
-      # Dependabot lists every update and its type in the commit message. One that is not declared
-      # minor or patch stops the merge. --match-head-commit: merge only the commit this run tested.
+      # Dependabot's commit message lists every update as "from A to B". One that does not keep its
+      # major stops the merge. The message also has an `update-type`, but not for the indirect
+      # dependencies security updates fix. --match-head-commit: merge only the commit tested here.
       - run: |
           updates=$(gh pr view "$PR_URL" --json commits --jq '.commits[].messageBody')
           total=$(grep -c 'dependency-name:' <<< "$updates" || true)
-          safe=$(grep -cE 'update-type: version-update:semver-(minor|patch)' <<< "$updates" || true)
+          safe=$(grep -cE ' from v?([0-9]+)\.[^ ]* to v?\1\.' <<< "$updates" || true)
           if [ "$total" -eq 0 ] || [ "$total" -ne "$safe" ]; then
-            echo "::notice::Not merged: only $safe of $total updates are declared minor or patch. Review it by hand."
+            echo "::notice::Not merged: only $safe of $total updates keep their major version. Review it by hand."
             exit 0
           fi
           gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
