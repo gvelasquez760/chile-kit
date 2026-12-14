@@ -1,12 +1,15 @@
-# Weekly updates for GitHub Actions and the npm toolchain. The published packages have no
-# runtime dependencies (chile-kit) or a deliberate few (the MCP server's SDK and zod), so
-# updates are grouped to keep the PR count low; CI must pass before anything merges.
+# Monthly updates. The dependabot-merge job in ci.yml merges minor and patch ones when every check
+# passed. npm majors are ignored and done on purpose with the update-deps command; majors of
+# actions arrive in their group and wait for a person. Security updates follow none of these
+# limits: they arrive at once, majors included.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7 # time for a bad release to be noticed and pulled
     groups:
       actions:
         patterns: ["*"]
@@ -16,20 +19,15 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-    # Majors stay out of the groups and arrive as their own PRs, so one breaking bump cannot block the rest.
+      interval: monthly
+    cooldown:
+      default-days: 7
     groups:
-      dev-dependencies:
-        dependency-type: development
-        update-types: [minor, patch]
-      mcp-runtime:
-        dependency-type: production
+      minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # 15.x needs Node >= 26.13 and is a prerelease; CI runs on Node 22 and 24. Drop once a stable release supports Node 22.
-      - dependency-name: "@semantic-release/release-notes-generator"
-        versions: ["15.x"]
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    # Never `fix` or `feat`: an update must not release by itself.
     commit-message:
       prefix: chore
-      prefix-development: chore
-    open-pull-requests-limit: 5
