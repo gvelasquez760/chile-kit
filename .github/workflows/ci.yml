@@ -34,3 +34,25 @@ jobs:
         run: pnpm --dir examples/next build
       - name: Docs site
         run: pnpm --dir site typecheck && pnpm --dir site build
+
+  # Squash-merges Dependabot's own PRs once every job in `needs` passed (add new check jobs there).
+  # It lives here because native auto-merge and rulesets need a paid plan on private repos.
+  # A merge made with GITHUB_TOKEN starts no workflow on main: no second CI run, no release.
+  dependabot-merge:
+    needs: [check]
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # --match-head-commit: merge only the commit this run tested.
+      - run: gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
