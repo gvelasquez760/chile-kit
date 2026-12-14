@@ -35,9 +35,9 @@ jobs:
       - name: Docs site
         run: pnpm --dir site typecheck && pnpm --dir site build
 
-  # Squash-merges Dependabot's own PRs once every job in `needs` passed (add new check jobs there).
-  # It lives here because native auto-merge and rulesets need a paid plan on private repos.
-  # A merge made with GITHUB_TOKEN starts no workflow on main: no second CI run, no release.
+  # Squash-merges Dependabot's minor and patch PRs once every job in `needs` passed (add new check
+  # jobs there). Majors wait for a person. It lives here because native auto-merge and rulesets
+  # need a paid plan on private repos. A merge made with GITHUB_TOKEN starts no workflow on main.
   dependabot-merge:
     needs: [check]
     if: >-
@@ -49,10 +49,19 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
-      # --match-head-commit: merge only the commit this run tested.
-      - run: gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      # Dependabot lists every update and its type in the commit message. One that is not declared
+      # minor or patch stops the merge. --match-head-commit: merge only the commit this run tested.
+      - run: |
+          updates=$(gh pr view "$PR_URL" --json commits --jq '.commits[].messageBody')
+          total=$(grep -c 'dependency-name:' <<< "$updates" || true)
+          safe=$(grep -cE 'update-type: version-update:semver-(minor|patch)' <<< "$updates" || true)
+          if [ "$total" -eq 0 ] || [ "$total" -ne "$safe" ]; then
+            echo "::notice::Not merged: only $safe of $total updates are declared minor or patch. Review it by hand."
+            exit 0
+          fi
+          gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
