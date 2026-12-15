@@ -60,6 +60,7 @@
 }
 
 html {
+  overflow-x: clip; /* makes body clip its own overflow instead of passing it to the viewport */
   scroll-behavior: smooth;
 }
 
@@ -274,6 +275,28 @@ code {
   transform: translateY(-1px);
 }
 
+/* Phones: logo and buttons share one row, so Support shows only its icon (the aria-label stays). */
+@media (max-width: 520px) {
+  .top {
+    column-gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .top-actions {
+    gap: 0.25rem;
+  }
+
+  .top .kofi {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .top .kofi span {
+    display: none;
+  }
+}
+
 @media (min-width: 1000px) {
   .top nav {
     order: 0;
@@ -480,8 +503,27 @@ pre:hover .copy,
   opacity: 1;
 }
 
-@media (hover: none) {
+/* Touch and phones: the button is always visible, so it gets its own space instead of covering
+   the code: beside short code, above code that needs the full width. Only the code scrolls. */
+@media (hover: none), (max-width: 480px) {
+  pre {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  pre > code {
+    flex: 1 1 auto;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
   .copy {
+    position: static;
+    min-height: 40px;
+    padding: 0 0.9rem;
     opacity: 1;
   }
 }
