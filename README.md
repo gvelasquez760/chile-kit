@@ -16,6 +16,8 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/gvelasquez760/chile-kit/badge)](https://scorecard.dev/viewer/?uri=github.com/gvelasquez760/chile-kit)
 [![chile-kit MCP server](https://glama.ai/mcp/servers/gvelasquez760/chile-kit/badges/score.svg)](https://glama.ai/mcp/servers/gvelasquez760/chile-kit)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gvelasquez760-chile-kit-f262a7f5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gvelasquez760-chile-kit-f262a7f5)
+
 [Docs and playground](https://gvelasquez760.github.io/chile-kit/) · [MCP server](https://github.com/gvelasquez760/chile-kit/tree/main/mcp) · [llms.txt](https://gvelasquez760.github.io/chile-kit/llms.txt) · [Next.js example](https://github.com/gvelasquez760/chile-kit/tree/main/examples/next)
 
 </div>
